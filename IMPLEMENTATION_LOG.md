@@ -259,3 +259,13 @@ in `docs/experiments/ui-1-workbench.md`.
 stale local dev-server children were stopped. Full `npm audit` still reports the documented one
 Vite dev-tool finding; `npm audit --omit=dev` passed with zero findings and is the CI supply-chain
 gate for shipped dependencies.
+
+## UI-1 post-merge manual API check
+
+**Date:** 2026-11-18
+
+Using the locally provisioned fastText artifact through the FastAPI endpoint, manual checks returned
+`kn` for Kannada, `hi` for Hindi, and `en` for English. A multiline Kannada/Latin statement returned
+`kn`, preserved the raw input, and reported `line_breaks_to_spaces` as its inference-only form.
+A Kannada/Latin mixed statement returned `kn` with `code_mixing_status="suspected"`; neither case
+claimed confirmed code mixing. No unexpected language label or raw-text mutation was observed.
