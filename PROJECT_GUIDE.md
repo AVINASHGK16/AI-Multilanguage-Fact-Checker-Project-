@@ -77,6 +77,15 @@ UI-1 is a local development workbench, not a fact-checking product. Run the API 
 artifact to enable fastText; otherwise the UI displays the backend's unavailable-model error.
 See the [UI-1 workbench record](docs/experiments/ui-1-workbench.md) for local testing and audit notes.
 
+## M1-V1 demonstration readiness
+
+The M1-V1 evaluation ran the real local fastText artifact against 100 developer-authored,
+provisional cases without changing any algorithm. It supports only a narrow local demonstration:
+native Kannada, Devanagari Hindi, English, and visibly mixed-script statements with clearly marked
+sentence-level predictions. Romanized Kannada/Hindi had 0/12 provisional agreement and must be
+excluded. Results, limitations, and the reproducible runner are in the
+[M1-V1 readiness record](docs/experiments/m1-v1-readiness.md).
+
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read
 [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).

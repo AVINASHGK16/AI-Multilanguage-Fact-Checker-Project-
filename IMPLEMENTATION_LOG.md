@@ -269,3 +269,32 @@ Using the locally provisioned fastText artifact through the FastAPI endpoint, ma
 `kn`, preserved the raw input, and reported `line_breaks_to_spaces` as its inference-only form.
 A Kannada/Latin mixed statement returned `kn` with `code_mixing_status="suspected"`; neither case
 claimed confirmed code mixing. No unexpected language label or raw-text mutation was observed.
+
+## M1-V1 — Existing NLP pipeline readiness evaluation
+
+**Date:** 2026-11-18
+
+Added a 100-case, developer-authored and explicitly provisional readiness corpus plus a runner
+that invokes the already implemented normalizers, script detector, and actual locally provisioned
+fastText model without changing their behavior. The warm local run measured 80/100 provisional
+dominant-label agreement, 55.95 microseconds p50 and 86.10 microseconds p95 inference latency,
+and 100/100 raw-input preservation. Native script and mixed-script groups were 45/45 provisionally
+correct, while romanized Kannada/Hindi was 0/12 and is excluded from the recommended demo scope.
+
+The evaluation found three false-high-confidence wrong results at the existing uncalibrated 0.60
+threshold, including a romanized Kannada sentence classified as Italian at 0.9832. This work makes
+no production-readiness claim and does not change expected labels or algorithms. The full evidence,
+acceptance assessment, and scope recommendation are in
+`docs/experiments/m1-v1-readiness.md`.
+
+### Workbench smoke test
+
+Using the React workbench at its configured `http://localhost:5173` origin and the real local
+backend/model, a Kannada/Latin statement returned `kn` with Kannada and Latin spans and
+`code_mixing_status="suspected"`. A two-line Kannada/English statement preserved the newline in
+the API JSON, recorded `line_breaks_to_spaces` only for fastText inference, returned `kn`, and
+showed uncertainty. A romanized Kannada statement, `Idu sari alla anta helidaru.`, returned Italian
+(`it`) at 0.9832 without uncertainty; this expected limitation is recorded as a failure, not a
+successful result. The UI showed backend data rather than mock output. Access from `127.0.0.1:5173`
+was rejected by the deliberately localhost-only CORS policy; that is configuration enforcement,
+not a changed application defect.
