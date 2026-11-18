@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from aiml24.claim_processing.claim_detection import detect_candidate_a, detect_candidate_b
-from aiml24.contracts.models import ClaimCheckability, RawInput
+from aiml24.contracts.models import ClaimCheckability, ClaimCheckabilityResult, RawInput
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "claim_detection_cases.json"
 
@@ -34,3 +34,15 @@ def test_fixture_covers_requested_languages_and_categories() -> None:
 
     assert len(fixture["cases"]) == 14
     assert results == [case["expected"] for case in fixture["cases"]]
+
+
+def test_detection_preserves_input_and_contract_has_no_truth_or_evidence_field() -> None:
+    text = "I think Karnataka government launched a scheme."
+    raw = _raw(text)
+
+    detect_candidate_a(raw)
+    detect_candidate_b(raw)
+
+    assert raw.text == text
+    assert "verdict" not in ClaimCheckabilityResult.model_fields
+    assert "evidence" not in ClaimCheckabilityResult.model_fields

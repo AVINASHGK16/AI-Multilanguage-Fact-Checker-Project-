@@ -325,6 +325,15 @@ is deliberately abstaining (1/14); cue-based Candidate B matches 14/14 by design
 cue-overlapping fixture. The result is documented as behavior verification, never model accuracy
 or a production-selection claim.
 
+### M2-B final local adversarial validation
+
+Added a separate 24-case developer-authored provisional adversarial set without changing Candidate
+A/B rules, labels, keywords, or thresholds. Candidate A abstained to `uncertain` and matched 5/24;
+Candidate B matched 13/24. Candidate B's three opinion-wrapped and three request-embedded factual
+assertions were false negatives, while three hedged futures and two ambiguous short fragments were
+false positives. The full confusion matrix, per-category breakdown, original 14-case in-sample
+result, and no-go recommendation for automated V1 classification are recorded in the M2-B report.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local
