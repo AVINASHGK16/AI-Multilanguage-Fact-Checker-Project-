@@ -75,6 +75,7 @@ UI-1 is a local development workbench, not a fact-checking product. Run the API 
 `uv run uvicorn aiml24.workbench.api:app --reload` and the React client with
 `cd frontend; npm install; npm run dev`. Set `AIML24_FASTTEXT_MODEL` to a locally provisioned model
 artifact to enable fastText; otherwise the UI displays the backend's unavailable-model error.
+See the [UI-1 workbench record](docs/experiments/ui-1-workbench.md) for local testing and audit notes.
 
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read

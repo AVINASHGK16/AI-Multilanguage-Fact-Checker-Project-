@@ -49,3 +49,17 @@ def test_input_size_and_unknown_fields_are_rejected() -> None:
 
     assert too_large.status_code == 422
     assert unknown.status_code == 422
+
+
+def test_indic_normalization_candidate_uses_explicit_hindi_configuration() -> None:
+    client = TestClient(create_app())
+
+    response = client.post(
+        "/api/experiments/normalize",
+        json={"text": "दिल्ली में कोई बदलाव नहीं हुआ।", "candidate": "B", "language": "hi"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["supported"] is True
+    assert "matching hi script span" in body["transformations"][-1]["details"]
