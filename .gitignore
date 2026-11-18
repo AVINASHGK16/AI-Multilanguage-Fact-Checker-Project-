@@ -9,6 +9,9 @@ __pycache__/
 .uv-cache/
 .uv-python/
 .aiml24/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
 
 # Environment and local configuration
 .env

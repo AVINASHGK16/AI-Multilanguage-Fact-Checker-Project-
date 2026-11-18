@@ -15,6 +15,7 @@ approved.
 | DL-007 | Normalization candidate comparison | Experimental | [M1-E1 record](docs/experiments/m1-e1-normalization.md) |
 | DL-008 | Code-mixed language-identification comparison | Experimental | [M1-E2 record](docs/experiments/m1-e2-code-mixed-language-identification.md) |
 | DL-009 | fastText initial sentence-level language-ID model | Owner-selected; production pending | [M1-E3 record](docs/experiments/m1-e3-fasttext-language-identification.md) |
+| DL-010 | UI-1 local experiment workbench | Experimental | React/FastAPI local boundary |
 
 ## DL-001 — Modular evidence-first boundaries
 

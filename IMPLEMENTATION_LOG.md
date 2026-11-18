@@ -229,3 +229,33 @@ threshold remains constructor-configurable. New regressions cover these behavior
 now separates normal CI from opt-in actual-model tests and setup checksum verification from runtime
 load validation. The correction suite passed: 23 standard tests, 3 skipped model integrations,
 and 3 passed opt-in actual-model integrations.
+
+## UI-1 — Multilingual experiment workbench
+
+**Date:** 2026-11-18
+**Objective:** Add a local React/FastAPI interface for existing M1 experiments without adding new
+NLP algorithms or claiming fact-checking capability.
+
+### Delivered work
+
+Added strict FastAPI health, normalization, and language routes with a 10,000-character input
+limit, local-origin CORS, cached fastText reuse, and explicit missing-model errors. Added a strict
+TypeScript React/Vite interface that renders actual backend responses, including raw/processed text,
+scripts, candidates, uncertainty, latency, transformations, errors, and copyable JSON.
+
+### Targeted corrections
+
+Candidate B now selects `kn` or `hi` explicitly. The frontend has race-safe request handling,
+non-JSON error handling, and regression coverage. CI now runs Node 22, `npm ci`, TypeScript checks,
+frontend tests, and the Vite build while retaining Python checks. The audit investigation and final
+state are recorded in the UI-1 workbench record.
+
+The final audit is not clean: `vite@6.2.7` remains one direct high-severity development-tooling
+finding. The project deliberately avoids the alternative 6.4.6 version because this environment's
+audit reintroduces four high transitive findings. The full advisory paths, scope, and rationale are
+in `docs/experiments/ui-1-workbench.md`.
+
+`npm ci`, TypeScript checking, Node/tsx frontend regression tests, and the Vite build passed after
+stale local dev-server children were stopped. Full `npm audit` still reports the documented one
+Vite dev-tool finding; `npm audit --omit=dev` passed with zero findings and is the CI supply-chain
+gate for shipped dependencies.
