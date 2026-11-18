@@ -1,0 +1,40 @@
+[project]
+name = "aiml24"
+version = "0.1.0"
+description = "Modular, multilingual, evidence-first fact-checking foundation."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "indic-nlp-library>=0.92,<1",
+  "pydantic>=2.10,<3",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.13,<2",
+  "pytest>=8.3,<9",
+  "ruff>=0.8,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aiml24"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]

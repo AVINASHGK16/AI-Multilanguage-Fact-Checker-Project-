@@ -1,0 +1,32 @@
+[
+  {
+    "id": "kn-date-number-entity",
+    "language": "kn",
+    "text": "ಬೆಂಗಳೂರುದಲ್ಲಿ 15 ಆಗಸ್ಟ್ 2024 ರಂದು 2,50,000 ಜನರು ಭಾಗವಹಿಸಿದರು.",
+    "coverage": ["Kannada", "date", "number", "named_entity"]
+  },
+  {
+    "id": "hi-negation",
+    "language": "hi",
+    "text": "दिल्ली में 2024 में कोई नया कर नहीं लगाया गया।",
+    "coverage": ["Hindi", "negation", "date", "named_entity"]
+  },
+  {
+    "id": "en-number-entity",
+    "language": "en",
+    "text": "India's population was reported as 1.4 billion in 2023.",
+    "coverage": ["English", "number", "date", "named_entity"]
+  },
+  {
+    "id": "mixed-script",
+    "language": "und",
+    "text": "ಬೆಂಗಳೂರು Metro was not closed on 12/03/2024.",
+    "coverage": ["mixed_script", "Kannada", "English", "negation", "date", "named_entity"]
+  },
+  {
+    "id": "hi-en-code-mixed",
+    "language": "und",
+    "text": "यह दावा fake नहीं है, लेकिन evidence अभी उपलब्ध नहीं है।",
+    "coverage": ["mixed_script", "Hindi", "English", "negation"]
+  }
+]

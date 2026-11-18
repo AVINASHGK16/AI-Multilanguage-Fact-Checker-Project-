@@ -1,0 +1,177 @@
+# AIML-24 Implementation Log
+
+This is a chronological record of implemented work. It distinguishes working code from
+placeholders and plans. If this log conflicts with repository files or test output, the discrepancy
+must be flagged and corrected rather than treated as implementation evidence.
+
+## F1-001 — Repository foundation
+
+**Date:** 2026-11-18
+**Objective:** Establish the approved Phase F1 foundation without NLP, retrieval, models,
+databases, autonomous agents, or deployments.
+
+### Files created
+
+| Area | Files | What is actually present |
+| --- | --- | --- |
+| Packaging | [`pyproject.toml`](pyproject.toml), [`uv.lock`](uv.lock), [`.gitignore`](.gitignore), [`.env.example`](.env.example) | Python 3.12 configuration, reproducible lock, and local configuration template. |
+| Contracts | [`src/aiml24/contracts/models.py`](src/aiml24/contracts/models.py) | Six versioned Pydantic models and controlled vocabularies. |
+| Module boundaries | `src/aiml24/*/__init__.py` | Importable placeholders only; no algorithms or integrations. |
+| Tests | [`tests/unit/test_contracts.py`](tests/unit/test_contracts.py), [`tests/fixtures/multilingual_inputs.json`](tests/fixtures/multilingual_inputs.json) | Six tests and five multilingual sample inputs. |
+| Documentation | [`README.md`](README.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`docs/adr/`](docs/adr/), [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md), [`DECISION_LOG.md`](DECISION_LOG.md) | Setup, architecture, decisions, and project overview. |
+| CI | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Formatting, lint, type, and test commands for Python 3.12. |
+
+### Important code and how it works
+
+The contract base class in [`models.py`](src/aiml24/contracts/models.py) adds a stable
+`contract_version` and rejects unexpected fields. This makes accidental boundary changes visible.
+
+1. `RawInput` does not strip whitespace. Its test supplies `"  ಬೆಂಗಳೂರು\\nMetro  "` and verifies
+   the same string returns.
+2. `NormalizedInput` requires both raw and derived text, preventing normalization from silently
+   replacing user input.
+3. `LanguageIdentificationResult` records a bounded confidence and code-mixing state; it does
+   not identify a language itself.
+4. `ExtractedClaim`, `RetrievedEvidence`, and `VerificationResult` connect through UUIDs. The
+   test checks that a verification result contains the evidence identifier it used.
+5. The fixture test checks category coverage, not linguistic correctness or model accuracy.
+
+### Tests actually executed
+
+| Command | Result |
+| --- | --- |
+| `uv lock --check` | Passed — lock resolution completed. |
+| `uv run ruff format --check .` | Passed — 17 files formatted. |
+| `uv run ruff check .` | Passed — all checks passed. |
+| `uv run mypy` | Passed — no issues in 10 source files. |
+| `uv run pytest` | Passed — 6 tests passed in 0.20 seconds. |
+
+### Limitations and technical debt
+
+- Module packages other than `contracts` are placeholders, not working features.
+- Fixture labels do not establish multilingual accuracy; no native-speaker review has been
+  performed or claimed.
+- The contracts do not yet enforce claim-offset consistency or evidence-quality policy.
+- The test run used local Python 3.12.16 managed by uv. Contributors need their own uv setup.
+
+### Decisions applied and pending
+
+Applied approved decisions: modular evidence-first boundaries, initial language scope, and Python
+3.12/uv/pytest. Pending decisions include ratification of supporting tools, a Unicode
+normalization policy, evidence sources, privacy/retention rules, retrieval strategy, model choice,
+and deployment environment.
+
+### Recommended next action
+
+Seek explicit authorization for Input Understanding and Normalization. Define raw-text
+preservation, Unicode transformation recording, and human-reviewed multilingual evaluation before
+implementing NLP behavior.
+
+## F1-002 — Documentation and decision transparency
+
+**Date:** 2026-11-18
+**Objective:** Make architecture, decisions, and completed work understandable without reading the
+entire codebase.
+
+### Files created or modified
+
+| File | Change |
+| --- | --- |
+| [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md) | Added plain-English architecture, module, stack, progress, and concept guide. |
+| [`DECISION_LOG.md`](DECISION_LOG.md) | Added decision alternatives, rationale, status, consequences, and revisit conditions. |
+| [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md) | Added the F1-001 record and this documentation record. |
+| [`README.md`](README.md) | Added navigation links to the documentation system. |
+| [`docs/adr/0003-runtime-and-tooling.md`](docs/adr/0003-runtime-and-tooling.md) | Corrected status to distinguish authorized tools from provisional support-tool choices. |
+
+### How it works
+
+The guide is the entry point, the decision log records why and approval status, the ADRs retain
+detailed technical decisions, and this log records actual work and test output. The documents link
+to source rather than duplicating code. No application behavior or algorithm was added.
+
+### Tests actually executed
+
+The foundation quality gate was run while creating this documentation: lock check, Ruff format,
+Ruff lint, mypy, and pytest all passed. The detailed command results remain recorded above. The
+subsequent edits were Markdown-only and did not change executable code or dependency metadata.
+
+### Limitations and pending approval
+
+The decision log correctly marks Pydantic and the supporting tooling as Proposed because their
+specific selection was not explicitly authorized. Model, retrieval, storage, privacy, deployment,
+and normalization choices remain pending. The next action remains a separately authorized Input
+Understanding and Normalization phase.
+
+## M1-E1 — Normalization experiment
+
+**Date:** 2026-11-18
+**Objective:** Compare a conservative Unicode baseline with Indic NLP Library normalization without
+selecting a production algorithm.
+
+### Files created or modified
+
+| File | Change |
+| --- | --- |
+| [`normalization.py`](src/aiml24/input_understanding/normalization.py) | Added isolated candidates A and B plus transformation/result records. |
+| [`normalization_cases.json`](tests/fixtures/normalization_cases.json) | Added multilingual and Unicode-edge fixtures. |
+| [`test_normalization.py`](tests/unit/test_normalization.py) | Added six experiment-specific checks. |
+| [`run_normalization_experiment.py`](scripts/run_normalization_experiment.py) | Added a 200-run-per-case median-time runner. |
+| [`pyproject.toml`](pyproject.toml), [`uv.lock`](uv.lock) | Added and locked `indic-nlp-library` 0.92. |
+| [`docs/experiments/m1-e1-normalization.md`](docs/experiments/m1-e1-normalization.md) | Added method, actual output, limits, and proposed decision. |
+
+### How it works
+
+Candidate A uses Unicode NFC, then changes only CR/CRLF and non-breaking spaces. Candidate B runs
+A, then sends only matching Devanagari or Kannada spans to Indic NLP Library. It records every
+attempt, including no-op and unsupported cases. English and unknown/mixed declared input receive
+the baseline and an explicit unsupported result for the Indic step.
+
+### Actual results and limitations
+
+The candidate-specific test suite passed: 6 passed in 0.30 seconds. The 200-run measurements and
+side-by-side output are in the experiment record. No extra output change from B appeared in these
+small fixtures, but that is not a semantic or multilingual-accuracy result. No production winner
+was selected.
+
+### Next recommended action
+
+Request approval for a human-reviewed evaluation corpus and normalization policy before promoting
+either candidate beyond experiment code.
+
+## M1-E2 — Code-mixed language identification experiment
+
+**Date:** 2026-11-18
+**Objective:** Compare script-only, sentence-level fastText, and script-aware token/span approaches
+without selecting a production language-identification algorithm.
+
+### Files created or modified
+
+| File | Change |
+| --- | --- |
+| [`language_identification.py`](src/aiml24/input_understanding/language_identification.py) | Added isolated candidates A–C, script and language spans, and explicit uncertainty. |
+| [`language_identification_cases.json`](tests/fixtures/language_identification_cases.json) | Added seven Kannada/Hindi/English/romanized/code-mixed reference cases. |
+| [`test_language_identification.py`](tests/unit/test_language_identification.py) | Added four checks for span offsets, ambiguity, missing model behavior, and required terms. |
+| [`run_language_identification_experiment.py`](scripts/run_language_identification_experiment.py) | Added 200-run median timing, exact-span comparison, and `tracemalloc` allocation reporting. |
+| [`m1-e2-code-mixed-language-identification.md`](docs/experiments/m1-e2-code-mixed-language-identification.md) | Added method, results, limitations, and decision recommendation. |
+
+### Actual results and limitations
+
+Candidate A detected all checked-in script spans, but deliberately refused to call Latin text
+English. Candidate C matched the small fixture's language spans by using an explicit four-word
+romanized Indic lexicon and leaving `laptop`, `government`, and `scheme` unresolved. Candidate B
+returned an explicit unavailable result because no fastText package/model was added or downloaded.
+The fixture is not native-speaker-reviewed, so these are mechanical agreement results—not
+human-reviewed accuracy. No production winner was selected.
+
+### Tests actually executed
+
+`pytest tests/unit/test_language_identification.py` passed: 4 passed in 0.28 seconds. The runner
+completed all 21 candidate/case rows; detailed measured ranges are in the experiment record.
+Full-project checks could not run in this sandbox because the repository's uv virtual-environment
+trampoline cannot spawn its Python child; the global interpreter also lacks the prior
+`indic-nlp-library` and Ruff dependencies. This is an environment limitation, not a passing claim.
+
+### Next recommended action
+
+Obtain independently native-speaker-reviewed labels and explicit approval of a specific model
+artifact before testing model-based language identification.

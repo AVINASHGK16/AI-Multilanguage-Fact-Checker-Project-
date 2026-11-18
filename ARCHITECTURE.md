@@ -1,0 +1,59 @@
+# AIML-24 Architecture
+
+## Status and scope
+
+This is the Phase F1 foundation. The approved architecture is a modular, multilingual,
+evidence-first fact-checking system. Initial language scope is Kannada (`kn`), Hindi (`hi`), and
+English (`en`). Tamil and Telugu are future candidates and have no implementation commitment.
+
+No model, translation service, retrieval engine, database, vector database, autonomous agent, or
+deployment is included in this phase.
+
+## Module boundaries
+
+```text
+Raw input -> Input understanding -> Claim processing -> Retrieval
+                                                    -> Evidence evaluation
+                                                    -> Verification -> Explanation
+                                                         ^
+                                                   Orchestration
+```
+
+| Module | Responsibility | Explicitly out of scope in F1 |
+| --- | --- | --- |
+| `input_understanding` | Preserve raw input; later normalize and identify language/script | NLP implementation |
+| `claim_processing` | Later identify candidate factual claims | Truth assessment |
+| `retrieval` | Later acquire potential evidence | Search provider or vector store |
+| `evidence_evaluation` | Later assess provenance, relevance, and freshness | Source ranking policy |
+| `verification` | Later issue evidence-linked or abstaining verdicts | Model-backed inference |
+| `explanation` | Later present verdicts, limits, and citations | Generated explanations |
+| `orchestration` | Later coordinate a bounded pipeline | Autonomous/multi-agent behavior |
+
+Each module communicates with versioned Pydantic contracts in `aiml24.contracts`. Raw text is
+preserved exactly in `RawInput.text`; derived text belongs only in `NormalizedInput`.
+
+## Contract flow
+
+`RawInput` establishes immutable submitted text. `NormalizedInput` retains both the raw and
+derived forms with declared transformation steps. `LanguageIdentificationResult` records an
+assessment rather than an accuracy guarantee. `ExtractedClaim` is a candidate claim, not a
+verdict. `RetrievedEvidence` captures the exact excerpt and source used. `VerificationResult`
+links the outcome to evidence identifiers and supports explicit abstention.
+
+## Compatibility and deployment constraints
+
+- All source, test fixtures, logs, and future data stores must use UTF-8.
+- Containers and deployment environments must include rendering support appropriate for Kannada,
+  Devanagari, and Latin scripts; visual rendering requires separately validating fonts.
+- Production must support CPU-only operation unless a GPU dependency is explicitly approved.
+- Runtime, operating-system, locale, timezone, proxy, and outbound-network behavior must be
+  tested before any deployment choice.
+- User inputs and retrieved content may be sensitive. Retention, redaction, access control, and
+  legal policy are unresolved and must precede production logging or data collection.
+
+## Design constraints
+
+The system must make source provenance and uncertainty visible. It must not treat language
+identification confidence as an evaluation result, silently translate evidence, or state a
+verdict as supported without traceable evidence. Framework, retrieval, and model selections are
+intentionally deferred to experiments and explicit approval.

@@ -1,0 +1,9 @@
+[
+  {"id":"kannada-english","text":"ನಾನು laptop scheme ಬಗ್ಗೆ ಸರ್ಕಾರದ ವರದಿ ನೋಡಿದೆ.","script_spans":[[0,4,"Knda"],[5,11,"Latn"],[12,18,"Latn"],[19,24,"Knda"],[25,32,"Knda"],[33,37,"Knda"],[38,44,"Knda"]],"language_spans":[[0,4,"kn"],[5,11,null],[12,18,null],[19,24,"kn"],[25,32,"kn"],[33,37,"kn"],[38,44,"kn"]]},
+  {"id":"hindi-english","text":"मैंने laptop और government scheme पढ़ी।","script_spans":[[0,5,"Deva"],[6,12,"Latn"],[13,15,"Deva"],[16,26,"Latn"],[27,33,"Latn"],[34,39,"Deva"]],"language_spans":[[0,5,"hi"],[6,12,null],[13,15,"hi"],[16,26,null],[27,33,null],[34,38,"hi"]]},
+  {"id":"romanized-kannada","text":"Naanu laptop scheme nodide.","script_spans":[[0,5,"Latn"],[6,12,"Latn"],[13,19,"Latn"],[20,26,"Latn"]],"language_spans":[[0,5,"kn"],[6,12,null],[13,19,null],[20,26,"kn"]]},
+  {"id":"romanized-hindi","text":"Maine government scheme padhi.","script_spans":[[0,5,"Latn"],[6,16,"Latn"],[17,23,"Latn"],[24,29,"Latn"]],"language_spans":[[0,5,"hi"],[6,16,null],[17,23,null],[24,29,"hi"]]},
+  {"id":"latin-ambiguous","text":"laptop government scheme","script_spans":[[0,6,"Latn"],[7,17,"Latn"],[18,24,"Latn"]],"language_spans":[[0,6,null],[7,17,null],[18,24,null]]},
+  {"id":"native-kannada","text":"ಲ್ಯಾಪ್ಟಾಪ್ ಸರ್ಕಾರದ ಯೋಜನೆ","script_spans":[[0,10,"Knda"],[11,18,"Knda"],[19,24,"Knda"]],"language_spans":[[0,10,"kn"],[11,18,"kn"],[19,24,"kn"]]},
+  {"id":"native-hindi","text":"लैपटॉप सरकार की योजना","script_spans":[[0,6,"Deva"],[7,12,"Deva"],[13,15,"Deva"],[16,21,"Deva"]],"language_spans":[[0,6,"hi"],[7,12,"hi"],[13,15,"hi"],[16,21,"hi"]]}
+]

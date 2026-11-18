@@ -1,0 +1,9 @@
+[
+  {"id": "kannada-entity-number", "language": "kn", "text": "ಬೆಂಗಳೂರು 2,50,000 ಜನರ ನಗರವಾಗಿದೆ."},
+  {"id": "hindi-negation", "language": "hi", "text": "दिल्ली में कोई नया कर नहीं लगाया गया।"},
+  {"id": "english-punctuation", "language": "en", "text": "India—reported 1,400,000 cases; not 1,500,000."},
+  {"id": "mixed-script", "language": "und", "text": "ಬೆಂಗಳೂರು Metro was not closed on 12/03/2024."},
+  {"id": "nfc-edge", "language": "en", "text": "Café reported\r\n42 cases."},
+  {"id": "hindi-nukta", "language": "hi", "text": "क़ानून में कोई बदलाव नहीं हुआ।"},
+  {"id": "kannada-punctuation", "language": "kn", "text": "ಇದು ತಪ್ಪು ಅಲ್ಲವೇ? — ವರದಿ"}
+]
