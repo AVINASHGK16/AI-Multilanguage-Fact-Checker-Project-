@@ -114,3 +114,11 @@ at most, it can remain an explicitly experimental/manual-inspection display. Bef
 detection beyond the experiment, obtain native-speaker-reviewed held-out data, define annotation
 guidelines for checkability, evaluate bias/error by language and code-mixing, and design a
 multi-claim and abstention policy.
+
+## Review readiness
+
+The branch is ready for review as an **experimental checkability comparison only**. The adversarial
+fixture and its 13/24 result are preserved as evaluation evidence and must not be used to tune the
+existing Candidate B rules. Any future M2-C explicit-claim intake must not use Candidate B as an
+automatic approval or rejection gate; see the
+[M2-C design](../design/m2-c-explicit-claim-intake.md).

@@ -334,6 +334,12 @@ assertions were false negatives, while three hedged futures and two ambiguous sh
 false positives. The full confusion matrix, per-category breakdown, original 14-case in-sample
 result, and no-go recommendation for automated V1 classification are recorded in the M2-B report.
 
+## M2-C — Explicit claim intake design
+
+Documented a design-only explicit user-submitted claim flow. It validates structural input limits
+and preserves raw text for later evidence work, without using M2-B Candidate B to approve or
+reject a submission. No endpoint, UI, model, retrieval, or verification behavior was added.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local

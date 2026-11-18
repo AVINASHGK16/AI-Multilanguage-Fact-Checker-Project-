@@ -100,6 +100,12 @@ uncertain text; it never determines truth. Its two deterministic candidates and 
 Kannada/Hindi/English evaluation are recorded in the
 [M2-B claim-detection record](docs/experiments/m2-b-claim-detection.md).
 
+## M2-C explicit claim intake design
+
+M2-C is designed around a user's explicit intent to submit text for later evidence work. M2-B's
+experimental checkability label is not an intake gate. See the
+[M2-C design](docs/design/m2-c-explicit-claim-intake.md).
+
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read
 [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).
