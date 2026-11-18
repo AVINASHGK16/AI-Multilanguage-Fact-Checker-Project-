@@ -21,6 +21,15 @@ Deterministic tests cover Kannada, Hindi, English, Kannada/English mixed script,
 
 Candidate B produces, for example, `ಯೋಜನೆ`, `ಇಲ್ಲ`, `.`, `₹1,250`, `2026-11-18`, and `नहीं` as separate structured tokens. It does not establish word boundaries for every language, perform morphology, determine language, or ensure semantic preservation.
 
+### Edge-case review
+
+The API test verifies that decomposed `Café` remains one raw token at `[0, 5)` while NFC `Café`
+is one normalized token at `[0, 4)`. Candidate B recognizes only prefix-symbol, ASCII-digit
+currency (for example `₹1,250`) and ASCII numeric dates with `/` or `-`; `Rs. 500`, currency
+suffixes, localized digits, words with internal full stops, URLs, emoji clusters, and unusual dash
+forms remain deliberately unvalidated. Punctuation is one code point per token, so grapheme-level
+emoji and multi-code-point punctuation are not a supported boundary promise.
+
 ## Decision
 
 Use Candidate B as the **experimental workbench default** because it exposes inspectable punctuation and preserves requested number/date/currency units while Candidate A does not. Do not select it for production until a native-speaker-reviewed corpus covers Kannada/Hindi orthography, code mixing, names, abbreviations, URLs, emoji, and offset policy with downstream consumers. Candidate A remains available for comparison.

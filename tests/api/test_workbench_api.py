@@ -75,6 +75,18 @@ def test_tokenize_endpoint_reports_separate_raw_and_normalized_offsets() -> None
     body = response.json()
     assert body["raw_text"] == text
     assert body["normalized_text"] == "Café ₹1,250\nनहीं"
+    assert body["raw_tokens"][0] == {
+        "text": "Café",
+        "start_char": 0,
+        "end_char": 5,
+        "kind": "word",
+    }
+    assert body["normalized_tokens"][0] == {
+        "text": "Café",
+        "start_char": 0,
+        "end_char": 4,
+        "kind": "word",
+    }
     assert body["raw_tokens"][1] == {
         "text": "₹1,250",
         "start_char": 6,
