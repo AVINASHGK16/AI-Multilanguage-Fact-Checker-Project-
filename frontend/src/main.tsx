@@ -15,6 +15,7 @@ function App() {
   const activeRequest = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const normalization = kind.startsWith("normalize");
+  const tokenization = kind.startsWith("tokenize");
 
   async function submit() {
     const requestId = activeRequest.current + 1;
@@ -26,9 +27,15 @@ function App() {
     setError(null);
     setResult(null);
     try {
-      const response = await fetch(`${API}/api/experiments/${normalization ? "normalize" : "language"}`, {
+      const endpoint = normalization ? "normalize" : tokenization ? "tokenize" : "language";
+      const requestBody = normalization
+        ? { text, candidate: kind.endsWith("b") ? "B" : "A", language: indicLanguage }
+        : tokenization
+          ? { text, candidate: kind.endsWith("b") ? "B" : "A" }
+          : { text, experiment: kind };
+      const response = await fetch(`${API}/api/experiments/${endpoint}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: nextController.signal,
-        body: JSON.stringify(normalization ? { text, candidate: kind.endsWith("b") ? "B" : "A", language: indicLanguage } : { text, experiment: kind }),
+        body: JSON.stringify(requestBody),
       });
       const body = await readJsonResponse(response);
       if (requestId !== activeRequest.current) return;
@@ -43,7 +50,7 @@ function App() {
     }
   }
 
-  return <main><header><p className="eyebrow">AIML-24 / DEVELOPMENT ONLY</p><h1>Multilingual Experiment Workbench</h1><p>Runs existing normalization and language-ID experiments. It does not fact-check claims.</p></header><section className="panel"><label>Input text<textarea value={text} onChange={e => setText(e.target.value)} maxLength={10000} /></label><div className="controls"><label>Experiment<select value={kind} onChange={e => setKind(e.target.value)}><option value="normalize-a">Normalization A — conservative Unicode</option><option value="normalize-b">Normalization B — Indic NLP</option><option value="script">Unicode script detection</option><option value="fasttext">fastText sentence language ID</option></select></label>{kind === "normalize-b" && <label>Indic NLP language<select value={indicLanguage} onChange={e => setIndicLanguage(e.target.value)}><option value="kn">Kannada (kn)</option><option value="hi">Hindi (hi)</option></select></label>}<button onClick={submit} disabled={loading || !text}>{loading ? "Running…" : "Run experiment"}</button></div></section>{error && <section className="error"><strong>Experiment unavailable</strong><p>{error}</p></section>}{result && <section className="results"><div className="summary"><h2>Backend result</h2><p><b>Original:</b> {String(result.raw_text ?? "")}</p>{result.processed_text !== undefined && <p><b>Processed:</b> {String(result.processed_text)}</p>}<p><b>Supported:</b> {String(result.supported ?? "not applicable")}</p>{result.unsupported_reason !== undefined && <p><b>Unsupported reason:</b> {String(result.unsupported_reason ?? "none")}</p>}<p><b>Language configuration:</b> {normalization ? (kind.endsWith("b") ? indicLanguage : "all inputs") : "not applicable"}</p><p><b>Latency:</b> {Number(result.latency_ns ?? 0) / 1000} µs</p>{result.dominant_language !== undefined && <p><b>Dominant language:</b> {String(result.dominant_language ?? "unresolved")}</p>}</div><ResultList title="Scripts" value={result.scripts}/><ResultList title="Language candidates" value={result.candidates}/><ResultList title="Transformation history" value={result.transformations}/>{result.uncertain === true && <p className="warning">Uncertain: {Array.isArray(result.uncertainty_reasons) ? result.uncertainty_reasons.join("; ") : "review the result"}</p>}<label>Copyable JSON<textarea className="json" readOnly value={JSON.stringify(result, null, 2)} /></label></section>}</main>;
+  return <main><header><p className="eyebrow">AIML-24 / DEVELOPMENT ONLY</p><h1>Multilingual Experiment Workbench</h1><p>Runs existing normalization, tokenization, and language-ID experiments. It does not fact-check claims.</p></header><section className="panel"><label>Input text<textarea value={text} onChange={e => setText(e.target.value)} maxLength={10000} /></label><div className="controls"><label>Experiment<select value={kind} onChange={e => setKind(e.target.value)}><option value="normalize-a">Normalization A — conservative Unicode</option><option value="normalize-b">Normalization B — Indic NLP</option><option value="tokenize-a">Tokenization A — whitespace baseline</option><option value="tokenize-b">Tokenization B — structured Unicode</option><option value="script">Unicode script detection</option><option value="fasttext">fastText sentence language ID</option></select></label>{kind === "normalize-b" && <label>Indic NLP language<select value={indicLanguage} onChange={e => setIndicLanguage(e.target.value)}><option value="kn">Kannada (kn)</option><option value="hi">Hindi (hi)</option></select></label>}<button onClick={submit} disabled={loading || !text}>{loading ? "Running…" : "Run experiment"}</button></div></section>{error && <section className="error"><strong>Experiment unavailable</strong><p>{error}</p></section>}{result && <section className="results"><div className="summary"><h2>Backend result</h2><p><b>Original:</b> {String(result.raw_text ?? "")}</p>{result.processed_text !== undefined && <p><b>Processed:</b> {String(result.processed_text)}</p>}{result.normalized_text !== undefined && <p><b>Normalized:</b> {String(result.normalized_text)}</p>}<p><b>Supported:</b> {String(result.supported ?? "not applicable")}</p>{result.unsupported_reason !== undefined && <p><b>Unsupported reason:</b> {String(result.unsupported_reason ?? "none")}</p>}<p><b>Language configuration:</b> {normalization ? (kind.endsWith("b") ? indicLanguage : "all inputs") : "not applicable"}</p><p><b>Latency:</b> {Number(result.latency_ns ?? 0) / 1000} µs</p>{result.dominant_language !== undefined && <p><b>Dominant language:</b> {String(result.dominant_language ?? "unresolved")}</p>}</div><ResultList title="Raw-coordinate tokens" value={result.raw_tokens}/><ResultList title="Normalized-coordinate tokens" value={result.normalized_tokens}/>{result.offset_warning !== undefined && <p className="warning">{String(result.offset_warning)}</p>}<ResultList title="Scripts" value={result.scripts}/><ResultList title="Language candidates" value={result.candidates}/><ResultList title="Transformation history" value={result.transformations}/>{result.uncertain === true && <p className="warning">Uncertain: {Array.isArray(result.uncertainty_reasons) ? result.uncertainty_reasons.join("; ") : "review the result"}</p>}<label>Copyable JSON<textarea className="json" readOnly value={JSON.stringify(result, null, 2)} /></label></section>}</main>;
 }
 
 function ResultList({ title, value }: { title: string; value: unknown }) {

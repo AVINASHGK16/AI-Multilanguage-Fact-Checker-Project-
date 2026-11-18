@@ -63,3 +63,40 @@ def test_indic_normalization_candidate_uses_explicit_hindi_configuration() -> No
     body = response.json()
     assert body["supported"] is True
     assert "matching hi script span" in body["transformations"][-1]["details"]
+
+
+def test_tokenize_endpoint_reports_separate_raw_and_normalized_offsets() -> None:
+    client = TestClient(create_app())
+    text = "Café\u00a0₹1,250\r\nनहीं"
+
+    response = client.post("/api/experiments/tokenize", json={"text": text, "candidate": "B"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["raw_text"] == text
+    assert body["normalized_text"] == "Café ₹1,250\nनहीं"
+    assert body["raw_tokens"][0] == {
+        "text": "Café",
+        "start_char": 0,
+        "end_char": 5,
+        "kind": "word",
+    }
+    assert body["normalized_tokens"][0] == {
+        "text": "Café",
+        "start_char": 0,
+        "end_char": 4,
+        "kind": "word",
+    }
+    assert body["raw_tokens"][1] == {
+        "text": "₹1,250",
+        "start_char": 6,
+        "end_char": 12,
+        "kind": "currency",
+    }
+    assert body["normalized_tokens"][1] == {
+        "text": "₹1,250",
+        "start_char": 5,
+        "end_char": 11,
+        "kind": "currency",
+    }
+    assert "separate coordinate systems" in body["offset_warning"]

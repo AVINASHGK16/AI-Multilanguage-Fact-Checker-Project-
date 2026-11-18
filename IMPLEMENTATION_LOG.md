@@ -297,6 +297,25 @@ explicitly noting that this warning cannot perfectly detect Romanization. The hi
 Italian result for `rm02` demonstrates that the uncalibrated 0.60 threshold cannot reliably
 address Romanized failures.
 
+## M2-A — Tokenization experiment
+
+Added two deterministic, dependency-free tokenizer candidates and the `/api/experiments/tokenize`
+workbench route. Candidate A is whitespace-only; Candidate B emits structured word, date, number,
+currency, and punctuation tokens while retaining Kannada and Devanagari blocks. The API reports
+raw and Candidate-A-normalized token offsets separately, never claiming a cross-text mapping.
+Candidate B is selected only as the experimental workbench default. Tests cover multilingual,
+mixed-script, negation, date, amount, currency, punctuation, and raw/normalized offset cases.
+
+### M2-A API and browser smoke test
+
+The current-branch FastAPI server returned Candidate A tokens `No,` and `scheme!` with attached
+punctuation. Candidate B returned a decomposed `Café` raw token at `[0, 5)`, `₹1,250` at `[6, 12)`,
+and the NFC normalized `Café` token at `[0, 4)`, proving the separately reported coordinate
+systems. In the real React workbench, Candidate A displayed attached punctuation while Candidate B
+displayed standalone `.`, `;`, and `।` tokens plus intact currency/date tokens. An initial 404 was
+traced to a stale local backend on port 8000; restarting the test servers on the current branch
+resolved it without a product-code change.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local
