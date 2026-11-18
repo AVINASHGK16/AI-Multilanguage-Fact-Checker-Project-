@@ -175,3 +175,27 @@ trampoline cannot spawn its Python child; the global interpreter also lacks the 
 
 Obtain independently native-speaker-reviewed labels and explicit approval of a specific model
 artifact before testing model-based language identification.
+
+## P1-001 — Private repository publication
+
+**Date:** 2026-11-18
+**Objective:** Publish the AIML-24 foundation and M1 experiment record without changing project
+algorithms or rewriting Git history.
+
+### Publication record
+
+The reviewed project was committed to `main` as
+`8d025bb2722a33261aadc2d5f9dfb028cacf97b3` with the message
+`chore: initialize AIML-24 foundation and M1 experiments`, then pushed without force to the empty,
+private repository `https://github.com/AVINASHGK16/AI-Multilanguage-Fact-Checker-Project-.git`.
+The commit contains 36 files: source/contracts, both M1 experiments, fixtures/tests, scripts,
+documentation/ADRs, CI workflow, dependency manifest, and lockfile.
+
+### Security and validation
+
+`.gitignore` excludes `.env`, environments, caches, tool directories, build artifacts, and common
+editor files. The staged-file list contained no ignored local/runtime material, and content scans
+found no credentials, private keys, or API-key-shaped values. There was no prior commit history to
+rewrite or audit. The earlier M1-E2 environment limitation remains documented above as a historical
+result; for this publication, `uv lock --check`, Ruff format/lint, mypy, and pytest were rerun
+successfully (16 tests passed; pytest emitted only a cache-directory permission warning).
