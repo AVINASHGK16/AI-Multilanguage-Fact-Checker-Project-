@@ -61,13 +61,13 @@ Pydantic are present implementation choices; they are recorded as provisional in
 
 ## Progress and next milestone
 
-Phase F1 is complete. Two isolated input-understanding experiments are also complete: M1-E1
-compares Unicode NFC against Indic NLP Library normalization, and M1-E2 compares script detection
-with a small code-mixed token baseline while recording fastText as unavailable (no model was
-downloaded). Neither selected a production algorithm. Read the [normalization record](docs/experiments/m1-e1-normalization.md)
-and [language-identification record](docs/experiments/m1-e2-code-mixed-language-identification.md).
-The next proposed milestone is a separately authorized, human-reviewed evaluation corpus and
-policy phase—not a model selection.
+Phase F1 is complete. M1-E1 compares Unicode normalization and M1-E2 compares script detection
+with a code-mixed token baseline. In M1-E3, the owner selected fastText as the initial
+sentence-level language-ID model; it now runs alongside independent Unicode script spans but is
+not approved for production. Read the [normalization record](docs/experiments/m1-e1-normalization.md),
+[M1-E2 record](docs/experiments/m1-e2-code-mixed-language-identification.md), and
+[M1-E3 record](docs/experiments/m1-e3-fasttext-language-identification.md). The next milestone is
+an independently human-reviewed evaluation corpus and policy phase.
 
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read

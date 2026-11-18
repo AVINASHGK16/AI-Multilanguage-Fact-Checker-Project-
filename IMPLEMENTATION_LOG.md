@@ -199,3 +199,22 @@ found no credentials, private keys, or API-key-shaped values. There was no prior
 rewrite or audit. The earlier M1-E2 environment limitation remains documented above as a historical
 result; for this publication, `uv lock --check`, Ruff format/lint, mypy, and pytest were rerun
 successfully (16 tests passed; pytest emitted only a cache-directory permission warning).
+
+## M1-E3 — fastText language identification
+
+**Date:** 2026-11-18
+**Objective:** Implement the owner-selected initial fastText sentence-level model beside Unicode
+script detection without making a production-quality claim.
+
+### Delivered work and results
+
+Added a lazy, cached model adapter; checksum-verifying model setup; deterministic mock tests;
+opt-in actual-model integration tests; and a 200-run evaluation script. The official 938,013-byte
+`lid.176.ftz` artifact achieved 8/10 dominant-label matches on handcrafted cases. Both romanized
+Indic cases were predicted as English and marked uncertain. The full result, checksum, license,
+Windows compatibility, and deployment limitations are in the M1-E3 experiment record.
+
+After pinning `numpy<2` for `fasttext-wheel` compatibility, Ruff format/lint and mypy passed.
+Standard pytest passed: 20 passed, 3 optional integration tests skipped without a model path. With
+the locally verified model path set, all three native-script integration tests passed. Pytest
+emitted only the existing cache-directory permission warning.

@@ -71,7 +71,7 @@ def detect_scripts_candidate_a(raw_input: RawInput) -> IdentificationExperimentR
     """Detect Unicode scripts only; it intentionally does not infer Latin-script language."""
 
     started = perf_counter_ns()
-    spans = _script_spans(raw_input.text)
+    spans = detect_script_spans(raw_input.text)
     scripts = {span.script for span in spans}
     language_spans = tuple(
         LanguageSpan(
@@ -113,7 +113,7 @@ def identify_fasttext_candidate_b(
     """
 
     started = perf_counter_ns()
-    spans = _script_spans(raw_input.text)
+    spans = detect_script_spans(raw_input.text)
     return IdentificationExperimentResult(
         candidate="B",
         input_id=str(raw_input.input_id),
@@ -135,7 +135,7 @@ def identify_script_aware_candidate_c(raw_input: RawInput) -> IdentificationExpe
     """Classify Kannada/Hindi scripts and a tiny explicit romanized-Indic lexicon by token."""
 
     started = perf_counter_ns()
-    scripts = _script_spans(raw_input.text)
+    scripts = detect_script_spans(raw_input.text)
     language_spans: list[LanguageSpan] = []
     for script_span in scripts:
         for start, end in _word_offsets(script_span.text, script_span.start_char):
@@ -181,7 +181,8 @@ def identify_script_aware_candidate_c(raw_input: RawInput) -> IdentificationExpe
     )
 
 
-def _script_spans(text: str) -> tuple[ScriptSpan, ...]:
+def detect_script_spans(text: str) -> tuple[ScriptSpan, ...]:
+    """Return Unicode-script spans without inferring a language from Latin text."""
     spans: list[ScriptSpan] = []
     start: int | None = None
     current: ScriptCode | None = None
