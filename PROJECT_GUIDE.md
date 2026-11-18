@@ -93,6 +93,13 @@ shows raw and normalized token coordinates separately; it does not claim cross-t
 or production language-aware tokenization. See the
 [M2-A tokenization record](docs/experiments/m2-a-tokenization.md).
 
+## M2-B claim checkability experiment
+
+M2-B distinguishes a potentially evidence-checkable proposition from an opinion, request, or
+uncertain text; it never determines truth. Its two deterministic candidates and provisional
+Kannada/Hindi/English evaluation are recorded in the
+[M2-B claim-detection record](docs/experiments/m2-b-claim-detection.md).
+
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read
 [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).

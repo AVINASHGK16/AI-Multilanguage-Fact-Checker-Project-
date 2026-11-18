@@ -167,3 +167,15 @@ dates/currency/numbers intact. **Status:** Experimental; not production-selected
 **Consequences and revisit conditions:** Raw and normalized offsets remain distinct coordinate
 systems. Revisit after native-speaker review, code-mixed/abbreviation/entity coverage, and a
 downstream offset-mapping policy.
+
+## DL-011 — M2-B claim checkability experiment
+
+**Problem:** A fact-checking system must distinguish potentially checkable content from truth.
+
+**Decision:** Compare a syntax-only abstention baseline with a small, explicit cue baseline.
+Classifications describe checkability only and exclude verification, evidence, and truth scores.
+**Status:** Experimental; no production classifier is selected.
+
+**Consequences and revisit conditions:** Cue lists are not general multilingual understanding. Revisit
+only with native-speaker-reviewed held-out labels, annotation guidance, code-mixed/romanized/error
+analysis, and an explicit multi-claim and abstention policy.

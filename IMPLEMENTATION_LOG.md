@@ -316,6 +316,15 @@ displayed standalone `.`, `;`, and `।` tokens plus intact currency/date tokens
 traced to a stale local backend on port 8000; restarting the test servers on the current branch
 resolved it without a product-code change.
 
+## M2-B — Claim checkability experiment
+
+Added a strict contract and two dependency-free experiments that classify apparent checkability,
+not truth. The 14-case developer-authored provisional corpus covers English, Kannada, Hindi, and
+mixed-script examples of assertions, questions, opinions, requests, and uncertainty. Candidate A
+is deliberately abstaining (1/14); cue-based Candidate B matches 14/14 by design on this small
+cue-overlapping fixture. The result is documented as behavior verification, never model accuracy
+or a production-selection claim.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local
