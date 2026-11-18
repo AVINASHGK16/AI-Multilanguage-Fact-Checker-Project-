@@ -86,6 +86,13 @@ sentence-level predictions. Romanized Kannada/Hindi had 0/12 provisional agreeme
 excluded. Results, limitations, and the reproducible runner are in the
 [M1-V1 readiness record](docs/experiments/m1-v1-readiness.md).
 
+## M2-A tokenization experiment
+
+M2-A compares a whitespace baseline with a structured Unicode-aware tokenizer. The local workbench
+shows raw and normalized token coordinates separately; it does not claim cross-text offset mapping
+or production language-aware tokenization. See the
+[M2-A tokenization record](docs/experiments/m2-a-tokenization.md).
+
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read
 [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).

@@ -154,3 +154,16 @@ sentence-level, retains independent Unicode script spans, and does not label ind
 Windows-compatible `fasttext-wheel` binding requires `numpy<2`; production requires independently
 reviewed accuracy, calibration, code-mixing and romanization evaluation, process-memory,
 container-footprint, license, and abstention-policy review.
+
+## DL-010 — M2-A tokenization experiment
+
+**Problem:** The workbench needs inspectable boundaries without treating whitespace splitting as a
+language-aware solution.
+
+**Decision:** Keep whitespace Candidate A and structured Unicode-aware Candidate B as deterministic
+experiments. Candidate B is the workbench default only because it separates punctuation and keeps
+dates/currency/numbers intact. **Status:** Experimental; not production-selected.
+
+**Consequences and revisit conditions:** Raw and normalized offsets remain distinct coordinate
+systems. Revisit after native-speaker review, code-mixed/abbreviation/entity coverage, and a
+downstream offset-mapping policy.

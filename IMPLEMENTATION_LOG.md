@@ -297,6 +297,15 @@ explicitly noting that this warning cannot perfectly detect Romanization. The hi
 Italian result for `rm02` demonstrates that the uncalibrated 0.60 threshold cannot reliably
 address Romanized failures.
 
+## M2-A — Tokenization experiment
+
+Added two deterministic, dependency-free tokenizer candidates and the `/api/experiments/tokenize`
+workbench route. Candidate A is whitespace-only; Candidate B emits structured word, date, number,
+currency, and punctuation tokens while retaining Kannada and Devanagari blocks. The API reports
+raw and Candidate-A-normalized token offsets separately, never claiming a cross-text mapping.
+Candidate B is selected only as the experimental workbench default. Tests cover multilingual,
+mixed-script, negation, date, amount, currency, punctuation, and raw/normalized offset cases.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local

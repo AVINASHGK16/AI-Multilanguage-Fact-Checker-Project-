@@ -22,6 +22,11 @@ from aiml24.input_understanding.language_identification import (
     detect_scripts_candidate_a,
 )
 from aiml24.input_understanding.normalization import normalize_candidate_a, normalize_candidate_b
+from aiml24.input_understanding.tokenization import (
+    TokenizationResult,
+    tokenize_candidate_a,
+    tokenize_candidate_b,
+)
 
 MAX_INPUT_CHARS = 10_000
 DEFAULT_MODEL_PATH = Path(".aiml24") / "models" / "lid.176.ftz"
@@ -43,6 +48,10 @@ class NormalizeRequest(ExperimentRequest):
 class LanguageRequest(ExperimentRequest):
     experiment: Literal["script", "fasttext"] = "fasttext"
     top_k: int = Field(default=3, ge=1, le=10)
+
+
+class TokenizeRequest(ExperimentRequest):
+    candidate: Literal["A", "B"] = "B"
 
 
 def create_app(model_path: Path | None = None) -> FastAPI:
@@ -142,6 +151,31 @@ def create_app(model_path: Path | None = None) -> FastAPI:
             "latency_ns": fasttext_result.inference_latency_ns,
         }
 
+    @app.post("/api/experiments/tokenize")
+    def tokenize(request: TokenizeRequest) -> dict[str, object]:
+        raw = _raw_input(request.text)
+        normalized = normalize_candidate_a(raw)
+        tokenizer = tokenize_candidate_a if request.candidate == "A" else tokenize_candidate_b
+        raw_result = tokenizer(raw, raw.text)
+        normalized_result = tokenizer(raw, normalized.normalized.normalized_text)
+        return {
+            "experiment": f"tokenization-{request.candidate.lower()}",
+            "input_id": str(raw.input_id),
+            "raw_text": raw.text,
+            "normalized_text": normalized.normalized.normalized_text,
+            "raw_tokens": _tokens(raw_result),
+            "normalized_tokens": _tokens(normalized_result),
+            "raw_offset_text": raw_result.offset_text,
+            "normalized_offset_text": normalized_result.offset_text,
+            "punctuation_policy": raw_result.punctuation_policy,
+            "normalization_transformations": [record.operation for record in normalized.records],
+            "latency_ns": raw_result.elapsed_ns + normalized_result.elapsed_ns,
+            "offset_warning": (
+                "Raw and normalized offsets are separate coordinate systems; no cross-text offset "
+                "mapping is claimed."
+            ),
+        }
+
     return app
 
 
@@ -163,6 +197,18 @@ def _scripts(spans: tuple[ScriptSpan, ...]) -> list[dict[str, object]]:
             "text": span.text,
         }
         for span in spans
+    ]
+
+
+def _tokens(result: TokenizationResult) -> list[dict[str, object]]:
+    return [
+        {
+            "text": token.text,
+            "start_char": token.start_char,
+            "end_char": token.end_char,
+            "kind": token.kind,
+        }
+        for token in result.tokens
     ]
 
 
