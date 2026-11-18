@@ -59,7 +59,10 @@ def main() -> None:
     identifier.identify(RawInput(text=cases[0]["text"], received_at=datetime.now(UTC)))
     after_load = _working_set_bytes()
     correct = 0
-    print("id,expected,predicted,top_score,uncertain,code_mixed,median_us,peak_python_kib")
+    print(
+        "id,expected,predicted,top_score,uncertain,code_mixed,code_mixing_status,"
+        "median_us,peak_python_kib"
+    )
     for case in cases:
         raw = RawInput(text=case["text"], received_at=datetime.now(UTC))
         results = [identifier.identify(raw) for _ in range(RUNS_PER_CASE)]
@@ -72,7 +75,7 @@ def main() -> None:
         top_score = result.candidates[0].score if result.candidates else 0.0
         print(
             f"{case['id']},{case['expected_dominant']},{result.dominant_language},{top_score:.4f},"
-            f"{result.uncertain},{result.is_code_mixed},"
+            f"{result.uncertain},{result.is_code_mixed},{result.code_mixing_status},"
             f"{median(item.inference_latency_ns for item in results) / 1_000:.2f},"
             f"{peak_bytes / 1024:.2f}"
         )

@@ -218,3 +218,14 @@ After pinning `numpy<2` for `fasttext-wheel` compatibility, Ruff format/lint and
 Standard pytest passed: 20 passed, 3 optional integration tests skipped without a model path. With
 the locally verified model path set, all three native-script integration tests passed. Pytest
 emitted only the existing cache-directory permission warning.
+
+### Corrective review update
+
+Removed the duplicate `fasttext-wheel` declaration and regenerated the lockfile. Script diversity
+now produces `suspected` code mixing, not a confirmed `is_code_mixed=True` result; Latin-only
+romanized Kannada-English remains `unknown`. Multi-line raw input is preserved and uses a recorded,
+inference-only line-break-to-space representation for fastText. The uncalibrated uncertainty
+threshold remains constructor-configurable. New regressions cover these behaviors, and the record
+now separates normal CI from opt-in actual-model tests and setup checksum verification from runtime
+load validation. The correction suite passed: 23 standard tests, 3 skipped model integrations,
+and 3 passed opt-in actual-model integrations.

@@ -49,7 +49,8 @@ def test_adapter_preserves_raw_text_reuses_model_and_adds_script_spans(tmp_path:
         ("hi", 0.06),
     ]
     assert {span.script for span in first.script_spans} == {ScriptCode.KANNADA, ScriptCode.LATIN}
-    assert first.is_code_mixed is True
+    assert first.is_code_mixed is False
+    assert first.code_mixing_status == "suspected"
     assert first.uncertain is True
     assert second.candidates == first.candidates[:2]
 
@@ -93,3 +94,40 @@ def test_adapter_rejects_invalid_candidate_count(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="top_k"):
         identifier.identify(_raw("English text"), top_k=0)
+
+
+def test_adapter_preserves_multiline_raw_input_with_inference_only_representation(
+    tmp_path: Path,
+) -> None:
+    model_path = tmp_path / "lid.176.ftz"
+    model_path.write_bytes(b"test artifact")
+    model = FakeFastTextModel()
+    raw = _raw("ಮೊದಲ ಸಾಲು\r\nsecond line\nಮೂರನೇ ಸಾಲು")
+    result = FastTextLanguageIdentifier(model_path, model_loader=lambda _: model).identify(raw)
+
+    assert raw.text == "ಮೊದಲ ಸಾಲು\r\nsecond line\nಮೂರನೇ ಸಾಲು"
+    assert model.calls == [("ಮೊದಲ ಸಾಲು second line ಮೂರನೇ ಸಾಲು", 3)]
+    assert result.inference_representation == "line_breaks_to_spaces"
+
+
+def test_latin_only_romanized_indic_is_not_confirmed_as_code_mixed(tmp_path: Path) -> None:
+    model_path = tmp_path / "lid.176.ftz"
+    model_path.write_bytes(b"test artifact")
+    result = FastTextLanguageIdentifier(
+        model_path, model_loader=lambda _: FakeFastTextModel()
+    ).identify(_raw("Naanu laptop scheme nodide"))
+
+    assert {span.script for span in result.script_spans} == {ScriptCode.LATIN}
+    assert result.is_code_mixed is False
+    assert result.code_mixing_status == "unknown"
+
+
+def test_uncertainty_threshold_is_configurable_and_uncalibrated(tmp_path: Path) -> None:
+    model_path = tmp_path / "lid.176.ftz"
+    model_path.write_bytes(b"test artifact")
+    result = FastTextLanguageIdentifier(
+        model_path, uncertain_below_score=0.90, model_loader=lambda _: FakeFastTextModel()
+    ).identify(_raw("English text"))
+
+    assert result.uncertain is True
+    assert result.uncertainty_threshold == 0.90
