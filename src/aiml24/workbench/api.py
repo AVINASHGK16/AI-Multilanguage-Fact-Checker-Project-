@@ -1,0 +1,169 @@
+"""FastAPI routes for the local M1 experiment workbench."""
+
+from __future__ import annotations
+
+import os
+from datetime import UTC, datetime
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict, Field
+
+from aiml24.contracts.models import LanguageCode, RawInput
+from aiml24.input_understanding.fasttext_adapter import (
+    FastTextLanguageIdentifier,
+    ModelArtifactError,
+)
+from aiml24.input_understanding.language_identification import (
+    ScriptSpan,
+    detect_scripts_candidate_a,
+)
+from aiml24.input_understanding.normalization import normalize_candidate_a, normalize_candidate_b
+
+MAX_INPUT_CHARS = 10_000
+DEFAULT_MODEL_PATH = Path(".aiml24") / "models" / "lid.176.ftz"
+
+
+class WorkbenchModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ExperimentRequest(WorkbenchModel):
+    text: str = Field(min_length=1, max_length=MAX_INPUT_CHARS)
+
+
+class NormalizeRequest(ExperimentRequest):
+    candidate: Literal["A", "B"] = "A"
+    language: LanguageCode = LanguageCode.UNKNOWN
+
+
+class LanguageRequest(ExperimentRequest):
+    experiment: Literal["script", "fasttext"] = "fasttext"
+    top_k: int = Field(default=3, ge=1, le=10)
+
+
+def create_app(model_path: Path | None = None) -> FastAPI:
+    """Create an app with a supplied test path or configured local model path."""
+
+    configured_model_path = model_path or Path(
+        os.getenv("AIML24_FASTTEXT_MODEL", str(DEFAULT_MODEL_PATH))
+    )
+    app = FastAPI(title="AIML-24 Experiment Workbench", version="0.1.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[os.getenv("AIML24_FRONTEND_ORIGIN", "http://localhost:5173")],
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+    identifier = _identifier_for(configured_model_path)
+
+    @app.get("/api/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "service": "aiml24-experiment-workbench"}
+
+    @app.post("/api/experiments/normalize")
+    def normalize(request: NormalizeRequest) -> dict[str, object]:
+        raw = _raw_input(request.text)
+        result = (
+            normalize_candidate_a(raw)
+            if request.candidate == "A"
+            else normalize_candidate_b(raw, request.language)
+        )
+        return {
+            "experiment": f"normalization-{result.candidate.lower()}",
+            "input_id": str(raw.input_id),
+            "raw_text": raw.text,
+            "processed_text": result.normalized.normalized_text,
+            "supported": result.supported,
+            "unsupported_reason": result.unsupported_reason,
+            "latency_ns": result.elapsed_ns,
+            "transformations": [
+                {
+                    "operation": record.operation,
+                    "changed": record.changed,
+                    "details": record.details,
+                    "affected_character_count": record.affected_character_count,
+                }
+                for record in result.records
+            ],
+        }
+
+    @app.post("/api/experiments/language")
+    def language(request: LanguageRequest) -> dict[str, object]:
+        raw = _raw_input(request.text)
+        if request.experiment == "script":
+            script_result = detect_scripts_candidate_a(raw)
+            return {
+                "experiment": "script",
+                "input_id": str(raw.input_id),
+                "raw_text": raw.text,
+                "dominant_language": script_result.sentence_language.value
+                if script_result.sentence_language
+                else None,
+                "scripts": _scripts(script_result.script_spans),
+                "candidates": [],
+                "uncertain": script_result.uncertain,
+                "uncertainty_reasons": list(script_result.notes),
+                "latency_ns": script_result.elapsed_ns,
+            }
+        try:
+            fasttext_result = identifier.identify(raw, top_k=request.top_k)
+        except ModelArtifactError as error:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "model_unavailable",
+                    "message": str(error),
+                    "model_path": str(configured_model_path),
+                },
+            ) from error
+        return {
+            "experiment": "fasttext",
+            "input_id": fasttext_result.input_id,
+            "raw_text": raw.text,
+            "dominant_language": fasttext_result.dominant_language,
+            "candidates": [
+                {"language": candidate.language, "score": candidate.score}
+                for candidate in fasttext_result.candidates
+            ],
+            "scripts": _scripts(fasttext_result.script_spans),
+            "is_code_mixed": fasttext_result.is_code_mixed,
+            "code_mixing_status": fasttext_result.code_mixing_status,
+            "code_mixing_indicators": list(fasttext_result.code_mixing_indicators),
+            "uncertain": fasttext_result.uncertain,
+            "uncertainty_reasons": list(fasttext_result.uncertainty_reasons),
+            "uncertainty_threshold": fasttext_result.uncertainty_threshold,
+            "inference_representation": fasttext_result.inference_representation,
+            "model_identifier": fasttext_result.model_identifier,
+            "latency_ns": fasttext_result.inference_latency_ns,
+        }
+
+    return app
+
+
+@lru_cache(maxsize=4)
+def _identifier_for(model_path: Path) -> FastTextLanguageIdentifier:
+    return FastTextLanguageIdentifier(model_path)
+
+
+def _raw_input(text: str) -> RawInput:
+    return RawInput(text=text, received_at=datetime.now(UTC), source_label="local-workbench")
+
+
+def _scripts(spans: tuple[ScriptSpan, ...]) -> list[dict[str, object]]:
+    return [
+        {
+            "script": span.script.value,
+            "start_char": span.start_char,
+            "end_char": span.end_char,
+            "text": span.text,
+        }
+        for span in spans
+    ]
+
+
+app = create_app()

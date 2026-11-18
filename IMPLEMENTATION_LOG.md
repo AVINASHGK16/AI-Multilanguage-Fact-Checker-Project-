@@ -229,3 +229,16 @@ threshold remains constructor-configurable. New regressions cover these behavior
 now separates normal CI from opt-in actual-model tests and setup checksum verification from runtime
 load validation. The correction suite passed: 23 standard tests, 3 skipped model integrations,
 and 3 passed opt-in actual-model integrations.
+
+## UI-1 — Multilingual experiment workbench
+
+**Date:** 2026-11-18
+**Objective:** Add a local React/FastAPI interface for existing M1 experiments without adding new
+NLP algorithms or claiming fact-checking capability.
+
+### Delivered work
+
+Added strict FastAPI health, normalization, and language routes with a 10,000-character input
+limit, local-origin CORS, cached fastText reuse, and explicit missing-model errors. Added a strict
+TypeScript React/Vite interface that renders actual backend responses, including raw/processed text,
+scripts, candidates, uncertainty, latency, transformations, errors, and copyable JSON.

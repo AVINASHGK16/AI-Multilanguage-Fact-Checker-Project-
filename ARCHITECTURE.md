@@ -32,6 +32,13 @@ Raw input -> Input understanding -> Claim processing -> Retrieval
 Each module communicates with versioned Pydantic contracts in `aiml24.contracts`. Raw text is
 preserved exactly in `RawInput.text`; derived text belongs only in `NormalizedInput`.
 
+## UI-1 local workbench
+
+The React/Vite client calls only local FastAPI health, normalization, and language experiment
+routes. Request validation and CORS live in `aiml24.workbench.api`; experiment algorithms remain
+outside HTTP routing. The workbench has no database, authentication, retrieval, verdict, or model
+download capability and is not a fact-checking application.
+
 ## Contract flow
 
 `RawInput` establishes immutable submitted text. `NormalizedInput` retains both the raw and

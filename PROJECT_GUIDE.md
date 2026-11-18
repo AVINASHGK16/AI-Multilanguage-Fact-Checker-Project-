@@ -69,6 +69,13 @@ not approved for production. Read the [normalization record](docs/experiments/m1
 [M1-E3 record](docs/experiments/m1-e3-fasttext-language-identification.md). The next milestone is
 an independently human-reviewed evaluation corpus and policy phase.
 
+## Local experiment workbench
+
+UI-1 is a local development workbench, not a fact-checking product. Run the API with
+`uv run uvicorn aiml24.workbench.api:app --reload` and the React client with
+`cd frontend; npm install; npm run dev`. Set `AIML24_FASTTEXT_MODEL` to a locally provisioned model
+artifact to enable fastText; otherwise the UI displays the backend's unavailable-model error.
+
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read
 [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).
