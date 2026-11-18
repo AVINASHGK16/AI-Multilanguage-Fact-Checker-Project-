@@ -1,0 +1,12 @@
+[
+  {"id":"kannada-only","text":"ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ಹೊಸ ಯೋಜನೆಯನ್ನು ಘೋಷಿಸಿದೆ.","expected_dominant":"kn","label_source":"handcrafted"},
+  {"id":"hindi-only","text":"दिल्ली सरकार ने नई योजना की घोषणा की।","expected_dominant":"hi","label_source":"handcrafted"},
+  {"id":"english-only","text":"The government announced a new scheme yesterday.","expected_dominant":"en","label_source":"handcrafted"},
+  {"id":"kannada-english-mixed","text":"ಬೆಂಗಳೂರು Metro laptop scheme ಇಂದು ಮುಚ್ಚಿಲ್ಲ.","expected_dominant":"kn","label_source":"handcrafted"},
+  {"id":"hindi-english-mixed","text":"दिल्ली Metro government scheme आज बंद नहीं है।","expected_dominant":"hi","label_source":"handcrafted"},
+  {"id":"romanized-kannada","text":"Naanu Bengaluru scheme nodide.","expected_dominant":"kn","label_source":"handcrafted"},
+  {"id":"romanized-hindi","text":"Maine Delhi government scheme padhi.","expected_dominant":"hi","label_source":"handcrafted"},
+  {"id":"short-ambiguous","text":"not true","expected_dominant":"en","label_source":"handcrafted"},
+  {"id":"kannada-misspelled-english","text":"ಬೆಂಗಳೂರು goverment scheme ತಪ್ಪು ಅಲ್ಲ.","expected_dominant":"kn","label_source":"handcrafted"},
+  {"id":"hindi-negation-amount-date-entity","text":"दिल्ली में 12/03/2024 को ₹2,50,000 की योजना बंद नहीं हुई।","expected_dominant":"hi","label_source":"handcrafted"}
+]

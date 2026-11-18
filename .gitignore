@@ -8,6 +8,7 @@ __pycache__/
 .tools/
 .uv-cache/
 .uv-python/
+.aiml24/
 
 # Environment and local configuration
 .env

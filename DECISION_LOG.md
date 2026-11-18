@@ -14,6 +14,7 @@ approved.
 | DL-006 | Models, retrieval, storage, and agents | Proposed: defer selection | [ADR 0004](docs/adr/0004-deferred-technology-selection.md) |
 | DL-007 | Normalization candidate comparison | Experimental | [M1-E1 record](docs/experiments/m1-e1-normalization.md) |
 | DL-008 | Code-mixed language-identification comparison | Experimental | [M1-E2 record](docs/experiments/m1-e2-code-mixed-language-identification.md) |
+| DL-009 | fastText initial sentence-level language-ID model | Owner-selected; production pending | [M1-E3 record](docs/experiments/m1-e3-fasttext-language-identification.md) |
 
 ## DL-001 — Modular evidence-first boundaries
 
@@ -138,3 +139,17 @@ and do not select a production winner. **Status:** Experimental.
 negative quality result. Revisit after native-speaker-reviewed held-out labels, a code-mixing
 policy, an approved model artifact, and latency/memory/deployment measurements. See the
 [M1-E2 record](docs/experiments/m1-e2-code-mixed-language-identification.md).
+
+## DL-009 — fastText initial sentence-level language-ID model
+
+**Problem:** The project needs a reproducible initial local model for sentence-level language
+identification without an LLM or external inference API.
+
+**Decision:** The owner selected fastText `lid.176.ftz` for further evaluation. It remains
+sentence-level, retains independent Unicode script spans, and does not label individual words.
+**Status:** Owner-selected; production pending.
+
+**Consequences and revisit conditions:** Model binaries remain outside Git and CI. The
+Windows-compatible `fasttext-wheel` binding requires `numpy<2`; production requires independently
+reviewed accuracy, calibration, code-mixing and romanization evaluation, process-memory,
+container-footprint, license, and abstention-policy review.
