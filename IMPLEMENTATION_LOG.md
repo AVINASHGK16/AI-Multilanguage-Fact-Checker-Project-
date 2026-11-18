@@ -287,6 +287,16 @@ no production-readiness claim and does not change expected labels or algorithms.
 acceptance assessment, and scope recommendation are in
 `docs/experiments/m1-v1-readiness.md`.
 
+### PR #3 final evaluation corrections
+
+Reconciled the report's confusion matrix with the 100-case fixture and runner: provisional
+expected-language totals are Kannada 37, Hindi 37, and English 26. The report now records that
+Candidate B was evaluated using fixture-declared language rather than automatic routing. It also
+requires a V1 warning that predictions are unvalidated and Romanized Indic is unsupported, while
+explicitly noting that this warning cannot perfectly detect Romanization. The high-confidence
+Italian result for `rm02` demonstrates that the uncalibrated 0.60 threshold cannot reliably
+address Romanized failures.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local

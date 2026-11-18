@@ -45,7 +45,7 @@ Environment: Windows local run, Python 3.12 virtual environment, official 938,01
 | Unicode/whitespace/multiline/punctuation | 12/12 (100%) | 12 |
 | **All cases** | **80/100 (80.0%)** | **100** |
 
-Confusion counts (provisional expected -> actual): `kn` (37) -> `kn` 28, `en` 4, `it` 3, `et` 1, `zh` 1; `hi` (36) -> `hi` 28, `en` 3, `it` 2, `la` 1, `eo` 1, `eu` 1, `fi` 1; `en` (26) -> `en` 24, `de` 1, `sw` 1.
+Confusion counts (provisional expected -> actual): `kn` (37) -> `kn` 28, `en` 4, `it` 3, `et` 1, `zh` 1; `hi` (37) -> `hi` 28, `en` 3, `it` 2, `la` 1, `eo` 1, `eu` 1, `fi` 1; `en` (26) -> `en` 24, `de` 1, `sw` 1. These row totals are 37 + 37 + 26 = 100 and reconcile exactly with the fixture and runner output.
 
 Forty-three results carried uncertainty. Three incorrect results still had a top score at or above the uncalibrated 0.60 threshold (`rm02`, `sh04`, `co10`), so scores must not be presented as calibrated confidence.
 
@@ -63,7 +63,7 @@ Forty-three results carried uncertainty. Three incorrect results still had a top
 
 ## Normalization and failure handling
 
-All 100 `RawInput.text` values matched both normalization results' `raw_text`: **100/100 raw preservation**. Candidate A visibly changed only `un01`; it was the expected recorded Unicode/line-ending case. No independent semantic review occurred, so this is observed transformation safety, not a general meaning-preservation guarantee. Candidate B was supported for 74/100 inputs because it only applies to declared Kannada/Hindi cases.
+All 100 `RawInput.text` values matched both normalization results' `raw_text`: **100/100 raw preservation**. Candidate A visibly changed only `un01`; it was the expected recorded Unicode/line-ending case. No independent semantic review occurred, so this is observed transformation safety, not a general meaning-preservation guarantee. Candidate B was supported for 74/100 inputs because it only applies to declared Kannada/Hindi cases. For this evaluation, that declaration came from each fixture's provisional `expected` label; Candidate B was **not** routed by fastText or by automatically detected language. This is an evaluation control, not an implemented language-routing pipeline.
 
 The FastAPI endpoint reports a missing or unloadable model as HTTP 503 with `model_unavailable`; existing API tests cover it without any runtime download.
 
@@ -82,6 +82,8 @@ The FastAPI endpoint reports a missing or unloadable model as HTTP 503 with `mod
 ## Recommendation
 
 **Conditional go** for a local presentation restricted to native Kannada, Devanagari Hindi, ordinary English, and visibly mixed-script inputs. Show actual sentence-level output, score ranking, script spans, uncertainty, and `suspected` rather than confirmed mixing. Do not call this fact-checking.
+
+V1 must visibly warn that language predictions are unvalidated experimental outputs and that Romanized Kannada/Hindi is unsupported. This warning is a scope boundary, not a perfect Romanization detector: the current system cannot reliably determine that every Latin-script sentence is Romanized Indic. The `rm02` Italian result (0.9832) proves that the uncalibrated 0.60 threshold cannot reliably solve this problem: it is wrong, above the threshold, and not marked uncertain.
 
 Exclude romanized Kannada/Hindi and claims about one-word, token-level, or general language detection. Before broader V1 use, obtain independently native-speaker-reviewed held-out data, evaluate calibration and false-high-confidence behavior, define abstention policy, and measure RSS/container memory. Those are evaluation needs, not changes made here.
 
