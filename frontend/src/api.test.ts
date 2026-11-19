@@ -11,4 +11,12 @@ describe("workbench API response handling", () => {
     const response = new Response("", { status: 503 });
     assert.equal(messageForApiFailure(response, { detail: { message: "Model is missing" } }), "Model is missing");
   });
+
+  it("renders Pydantic validation details for an invalid request", () => {
+    const response = new Response("", { status: 422 });
+    assert.match(
+      messageForApiFailure(response, { detail: [{ msg: "Field required" }] }),
+      /Field required/,
+    );
+  });
 });
