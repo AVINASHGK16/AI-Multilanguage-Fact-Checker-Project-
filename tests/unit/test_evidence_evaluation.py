@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 
 from aiml24.contracts.models import LanguageCode
 from aiml24.evidence_evaluation.assessment import (
@@ -24,12 +24,13 @@ def _source(
     status: SourceProvenanceStatus = SourceProvenanceStatus.ADMITTED_VERIFIED,
     excerpt: str | None = "ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ₹50,000 ನೀಡುವುದಿಲ್ಲ.",
     published_at: datetime | None = datetime(2026, 1, 1, tzinfo=UTC),
+    source_identifier: str = "test://m4-e1/source-1",
     **kwargs: bool,
 ) -> SourceRecord:
     """Synthetic test record only; this is not a PIB or human-review approval."""
 
     return SourceRecord(
-        source_identifier="test://m4-e1/source-1",
+        source_identifier=source_identifier,
         publisher="Synthetic test publisher",
         provenance_status=status,
         recorded_excerpt=excerpt,
@@ -90,6 +91,37 @@ def test_missing_and_ambiguous_dates_need_review() -> None:
     assert ambiguous.readiness == EvaluationReadiness.NEEDS_REVIEW
     assert outdated.temporal_status == TemporalStatus.POTENTIALLY_OUTDATED
     assert outdated.readiness == EvaluationReadiness.NEEDS_REVIEW
+
+
+def test_naive_or_undefined_offset_dates_are_ambiguous() -> None:
+    class UndefinedOffset(tzinfo):
+        def utcoffset(self, dt: datetime | None) -> None:
+            return None
+
+        def dst(self, dt: datetime | None) -> None:
+            return None
+
+        def tzname(self, dt: datetime | None) -> str:
+            return "undefined-offset"
+
+    naive = assess_evidence("claim", _candidate(_source(published_at=datetime(2026, 1, 1))))
+    undefined_offset = assess_evidence(
+        "claim", _candidate(_source(published_at=datetime(2026, 1, 1, tzinfo=UndefinedOffset())))
+    )
+
+    assert naive.temporal_status == TemporalStatus.AMBIGUOUS
+    assert naive.readiness == EvaluationReadiness.NEEDS_REVIEW
+    assert undefined_offset.temporal_status == TemporalStatus.AMBIGUOUS
+    assert undefined_offset.readiness == EvaluationReadiness.NEEDS_REVIEW
+
+
+def test_synthetic_identifier_is_excluded_even_if_mislabelled_admitted() -> None:
+    source = _source(source_identifier="synthetic://m3-e1/mislabelled")
+    assessment = assess_evidence("claim", _candidate(source))
+
+    assert source.provenance_status == SourceProvenanceStatus.ADMITTED_VERIFIED
+    assert assessment.readiness == EvaluationReadiness.EXCLUDED
+    assert "explicitly synthetic" in " ".join(assessment.reasons)
 
 
 def test_altered_or_empty_excerpt_is_excluded() -> None:

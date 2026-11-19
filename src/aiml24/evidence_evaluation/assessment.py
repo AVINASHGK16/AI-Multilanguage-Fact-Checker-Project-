@@ -96,7 +96,9 @@ def assess_evidence(original_claim: str, candidate: CandidatePassage) -> Evidenc
     temporal = _temporal_status(candidate.source)
     relevance = _relevance_status(candidate.retrieval_score)
     reasons: list[str] = []
-    if candidate.source.provenance_status == SourceProvenanceStatus.WITHDRAWN:
+    if _is_synthetic_identifier(candidate.source.source_identifier):
+        reasons.append("source identifier is explicitly synthetic and excluded")
+    elif candidate.source.provenance_status == SourceProvenanceStatus.WITHDRAWN:
         reasons.append("source is withdrawn and excluded by source policy")
     elif candidate.source.provenance_status != SourceProvenanceStatus.ADMITTED_VERIFIED:
         reasons.append("source is not admitted and provenance-verified")
@@ -119,7 +121,7 @@ def assess_evidence(original_claim: str, candidate: CandidatePassage) -> Evidenc
     return EvidenceAssessment(
         original_claim=original_claim,
         passage_id=candidate.passage_id,
-        readiness=_readiness(candidate.source.provenance_status, integrity, temporal),
+        readiness=_readiness(candidate.source, integrity, temporal),
         provenance_status=candidate.source.provenance_status,
         integrity_status=integrity,
         temporal_status=temporal,
@@ -141,6 +143,10 @@ def _integrity_status(excerpt: str, recorded_excerpt: str | None) -> PassageInte
 def _temporal_status(source: SourceRecord) -> TemporalStatus:
     if source.timezone_ambiguous:
         return TemporalStatus.AMBIGUOUS
+    if source.published_at is not None and (
+        source.published_at.tzinfo is None or source.published_at.utcoffset() is None
+    ):
+        return TemporalStatus.AMBIGUOUS
     if source.potentially_outdated:
         return TemporalStatus.POTENTIALLY_OUTDATED
     if source.published_at is None:
@@ -157,16 +163,25 @@ def _relevance_status(score: float | None) -> RetrievalRelevanceStatus:
 
 
 def _readiness(
-    provenance: SourceProvenanceStatus,
+    source: SourceRecord,
     integrity: PassageIntegrityStatus,
     temporal: TemporalStatus,
 ) -> EvaluationReadiness:
-    if provenance in {SourceProvenanceStatus.WITHDRAWN, SourceProvenanceStatus.SYNTHETIC}:
+    if _is_synthetic_identifier(source.source_identifier):
+        return EvaluationReadiness.EXCLUDED
+    if source.provenance_status in {
+        SourceProvenanceStatus.WITHDRAWN,
+        SourceProvenanceStatus.SYNTHETIC,
+    }:
         return EvaluationReadiness.EXCLUDED
     if integrity in {PassageIntegrityStatus.EMPTY, PassageIntegrityStatus.ALTERED}:
         return EvaluationReadiness.EXCLUDED
-    if provenance != SourceProvenanceStatus.ADMITTED_VERIFIED:
+    if source.provenance_status != SourceProvenanceStatus.ADMITTED_VERIFIED:
         return EvaluationReadiness.NEEDS_REVIEW
     if integrity != PassageIntegrityStatus.VERIFIED or temporal != TemporalStatus.KNOWN:
         return EvaluationReadiness.NEEDS_REVIEW
     return EvaluationReadiness.ELIGIBLE_FOR_FURTHER_EVALUATION
+
+
+def _is_synthetic_identifier(source_identifier: str) -> bool:
+    return source_identifier.casefold().startswith("synthetic://")
