@@ -17,5 +17,28 @@ export function messageForApiFailure(response: Response, body: Json): string {
   if (typeof detail === "object" && detail !== null && "message" in detail) {
     return String(detail.message);
   }
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => (typeof item === "object" && item !== null && "msg" in item ? String(item.msg) : ""))
+      .filter(Boolean);
+    if (messages.length) return `Please review the input: ${messages.join(" ")}`;
+  }
+  if (response.status === 409) return "This experiment has no available records for the selected request.";
+  if (response.status === 422) return "The server could not validate this request.";
+  if (response.status === 503) return "This local experiment is currently unavailable. Check its configured model artifact.";
   return `API request failed (HTTP ${response.status}).`;
+}
+
+export async function postJson(
+  url: string,
+  body: Json,
+  signal: AbortSignal,
+): Promise<{ response: Response; body: Json }> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal,
+    body: JSON.stringify(body),
+  });
+  return { response, body: await readJsonResponse(response) };
 }

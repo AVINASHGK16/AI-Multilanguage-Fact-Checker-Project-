@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": {"dev": "vite", "build": "tsc -b && vite build", "check": "tsc -b", "test": "tsx --test src/api.test.ts"},
+  "scripts": {"dev": "vite", "build": "tsc -b && vite build", "check": "tsc -b", "test": "tsx --test src/**/*.test.ts"},
   "dependencies": {"react": "19.1.1", "react-dom": "19.1.1"},
   "devDependencies": {"@types/node": "22.15.3", "@types/react": "19.1.13", "@types/react-dom": "19.1.9", "@vitejs/plugin-react": "4.4.1", "tsx": "4.20.5", "typescript": "5.8.3", "vite": "6.2.7"}
 }
