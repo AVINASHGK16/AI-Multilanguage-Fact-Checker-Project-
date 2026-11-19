@@ -46,6 +46,12 @@ class ClaimCheckability(StrEnum):
     UNCERTAIN = "uncertain"
 
 
+class ClaimIntakeStatus(StrEnum):
+    """Structural intake outcome; this does not assess truth or checkability."""
+
+    ACCEPTED_FOR_LATER_PROCESSING = "accepted_for_later_processing"
+
+
 class ContractModel(BaseModel):
     """Base model with intentionally strict, versioned interchange semantics."""
 
@@ -89,6 +95,19 @@ class ClaimCheckabilityResult(ContractModel):
     classification: ClaimCheckability
     rationale: NonEmptyText
     candidate: NonEmptyText
+
+
+class ClaimIntakeAcknowledgement(ContractModel):
+    """Non-durable acknowledgment of a structurally valid explicit claim submission."""
+
+    submission_id: UUID = Field(default_factory=uuid4)
+    raw_statement: NonEmptyText
+    received_at: datetime
+    accepted: Literal[True] = True
+    status: Literal[ClaimIntakeStatus.ACCEPTED_FOR_LATER_PROCESSING] = (
+        ClaimIntakeStatus.ACCEPTED_FOR_LATER_PROCESSING
+    )
+    persistence: Literal["not_persisted"] = "not_persisted"
 
 
 class ExtractedClaim(ContractModel):

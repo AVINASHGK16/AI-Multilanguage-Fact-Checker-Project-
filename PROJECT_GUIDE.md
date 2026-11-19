@@ -104,7 +104,9 @@ Kannada/Hindi/English evaluation are recorded in the
 
 M2-C is designed around a user's explicit intent to submit text for later evidence work. M2-B's
 experimental checkability label is not an intake gate. See the
-[M2-C design](docs/design/m2-c-explicit-claim-intake.md).
+[M2-C design](docs/design/m2-c-explicit-claim-intake.md) and
+[M2-C1 API record](docs/experiments/m2-c1-explicit-claim-intake.md). Accepted API submissions are
+explicitly non-durable until a persistence decision is approved.
 
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read

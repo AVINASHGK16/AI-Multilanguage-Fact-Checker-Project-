@@ -34,10 +34,11 @@ preserved exactly in `RawInput.text`; derived text belongs only in `NormalizedIn
 
 ## UI-1 local workbench
 
-The React/Vite client calls only local FastAPI health, normalization, and language experiment
-routes. Request validation and CORS live in `aiml24.workbench.api`; experiment algorithms remain
-outside HTTP routing. The workbench has no database, authentication, retrieval, verdict, or model
-download capability and is not a fact-checking application.
+The React/Vite client calls only local FastAPI experiment routes. Request validation and CORS live
+in `aiml24.workbench.api`; experiment algorithms and the explicit-claim intake service remain
+outside HTTP routing. `POST /api/v1/claims` accepts a structurally valid explicit statement and
+returns a non-durable acknowledgement. The workbench has no database, authentication, retrieval,
+verdict, or model download capability and is not a fact-checking application.
 
 ## Contract flow
 
