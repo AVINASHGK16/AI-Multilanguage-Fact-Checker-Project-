@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,6 +28,12 @@ from aiml24.input_understanding.tokenization import (
     TokenizationResult,
     tokenize_candidate_a,
     tokenize_candidate_b,
+)
+from aiml24.orchestration.synchronous import (
+    ProcessingResult,
+    ProcessingStatus,
+    RetrievalMode,
+    SynchronousClaimCoordinator,
 )
 from aiml24.retrieval.prototype import retrieve
 
@@ -68,6 +75,41 @@ class ClaimIntakeRequest(WorkbenchModel):
         return value
 
 
+class ClaimProcessRequest(ClaimIntakeRequest):
+    retrieval_mode: RetrievalMode = RetrievalMode.REAL_SOURCE
+
+
+class EvidenceAssessmentResponse(WorkbenchModel):
+    passage_id: str
+    readiness: str
+    provenance_status: str
+    integrity_status: str
+    temporal_status: str
+    retrieval_relevance: str
+    reasons: list[str]
+
+
+class NLIInvocationResponse(WorkbenchModel):
+    passage_id: str
+    status: str
+    relation: str | None
+    model_identifier: str
+    model_version: str | None
+    error: str | None
+
+
+class ClaimProcessResponse(WorkbenchModel):
+    original_claim: str
+    submission_id: UUID
+    persistence: Literal["not_persisted"]
+    retrieval_mode: RetrievalMode
+    processing_status: ProcessingStatus
+    corpus_id: str | None
+    evidence_assessments: list[EvidenceAssessmentResponse]
+    nli_invocations: list[NLIInvocationResponse]
+    blocking_reasons: list[str]
+
+
 class RetrieveRequest(ExperimentRequest):
     candidate: Literal["A", "B"] = "B"
     top_k: int = Field(default=3, ge=1, le=5)
@@ -80,7 +122,10 @@ class RetrieveRequest(ExperimentRequest):
         return value
 
 
-def create_app(model_path: Path | None = None) -> FastAPI:
+def create_app(
+    model_path: Path | None = None,
+    coordinator: SynchronousClaimCoordinator | None = None,
+) -> FastAPI:
     """Create an app with a supplied test path or configured local model path."""
 
     configured_model_path = model_path or Path(
@@ -95,6 +140,7 @@ def create_app(model_path: Path | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
     )
     identifier = _identifier_for(configured_model_path)
+    claim_coordinator = coordinator or SynchronousClaimCoordinator()
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
@@ -214,6 +260,12 @@ def create_app(model_path: Path | None = None) -> FastAPI:
             "persistence": acknowledgement.persistence,
         }
 
+    @app.post("/api/v1/claims/process", response_model=ClaimProcessResponse)
+    def process_claim(request: ClaimProcessRequest) -> ClaimProcessResponse:
+        acknowledgement = acknowledge_explicit_claim(request.statement)
+        result = claim_coordinator.process(acknowledgement, request.retrieval_mode)
+        return _claim_process_response(result)
+
     @app.post("/api/experiments/retrieve")
     def retrieve_experiment(request: RetrieveRequest) -> dict[str, object]:
         corpus_id, hits, latency_ns = retrieve(request.text, request.candidate, request.top_k)
@@ -260,6 +312,41 @@ def _tokens(result: TokenizationResult) -> list[dict[str, object]]:
         }
         for token in result.tokens
     ]
+
+
+def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
+    return ClaimProcessResponse(
+        original_claim=result.original_claim,
+        submission_id=result.submission_id,
+        persistence=result.persistence,
+        retrieval_mode=result.retrieval_mode,
+        processing_status=result.processing_status,
+        corpus_id=result.corpus_id,
+        evidence_assessments=[
+            EvidenceAssessmentResponse(
+                passage_id=item.passage_id,
+                readiness=item.readiness,
+                provenance_status=item.provenance_status,
+                integrity_status=item.integrity_status,
+                temporal_status=item.temporal_status,
+                retrieval_relevance=item.retrieval_relevance,
+                reasons=list(item.reasons),
+            )
+            for item in result.evidence_assessments
+        ],
+        nli_invocations=[
+            NLIInvocationResponse(
+                passage_id=item.passage_id,
+                status=item.status,
+                relation=item.relation,
+                model_identifier=item.model_identifier,
+                model_version=item.model_version,
+                error=item.error,
+            )
+            for item in result.nli_invocations
+        ],
+        blocking_reasons=list(result.blocking_reasons),
+    )
 
 
 app = create_app()

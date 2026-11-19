@@ -121,3 +121,39 @@ def test_retrieval_endpoint_rejects_empty_queries_and_invalid_top_k() -> None:
         client.post("/api/experiments/retrieve", json={"text": "query", "top_k": 6}).status_code
         == 422
     )
+
+
+def test_claim_processing_endpoint_preserves_text_and_reports_real_corpus_not_ready() -> None:
+    text = "  ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಹೇಳಿಕೆ\n"
+    response = TestClient(create_app()).post(
+        "/api/v1/claims/process", json={"statement": text, "retrieval_mode": "real_source"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["original_claim"] == text
+    assert body["persistence"] == "not_persisted"
+    assert body["processing_status"] == "corpus_not_ready"
+    assert body["evidence_assessments"] == []
+
+
+def test_claim_processing_endpoint_marks_synthetic_results_excluded_and_validates_input() -> None:
+    client = TestClient(create_app())
+    response = client.post(
+        "/api/v1/claims/process",
+        json={
+            "statement": "Karnataka government ₹50,000",
+            "retrieval_mode": "synthetic_experiment",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["processing_status"] == "synthetic_experiment_complete"
+    assert body["nli_invocations"] == []
+    assert {item["readiness"] for item in body["evidence_assessments"]} == {"excluded"}
+    assert client.post("/api/v1/claims/process", json={"statement": " \n "}).status_code == 422
+    assert (
+        client.post("/api/v1/claims/process", json={"statement": "ok", "unknown": True}).status_code
+        == 422
+    )
