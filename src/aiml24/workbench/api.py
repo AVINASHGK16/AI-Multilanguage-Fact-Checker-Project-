@@ -10,8 +10,9 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from aiml24.claim_processing.intake import acknowledge_explicit_claim
 from aiml24.contracts.models import LanguageCode, RawInput
 from aiml24.input_understanding.fasttext_adapter import (
     FastTextLanguageIdentifier,
@@ -29,6 +30,7 @@ from aiml24.input_understanding.tokenization import (
 )
 
 MAX_INPUT_CHARS = 10_000
+MAX_CLAIM_CHARS = 5_000
 DEFAULT_MODEL_PATH = Path(".aiml24") / "models" / "lid.176.ftz"
 
 
@@ -52,6 +54,17 @@ class LanguageRequest(ExperimentRequest):
 
 class TokenizeRequest(ExperimentRequest):
     candidate: Literal["A", "B"] = "B"
+
+
+class ClaimIntakeRequest(WorkbenchModel):
+    statement: str = Field(min_length=1, max_length=MAX_CLAIM_CHARS)
+
+    @field_validator("statement")
+    @classmethod
+    def statement_must_contain_non_whitespace(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("statement must contain at least one non-whitespace character")
+        return value
 
 
 def create_app(model_path: Path | None = None) -> FastAPI:
@@ -174,6 +187,18 @@ def create_app(model_path: Path | None = None) -> FastAPI:
                 "Raw and normalized offsets are separate coordinate systems; no cross-text offset "
                 "mapping is claimed."
             ),
+        }
+
+    @app.post("/api/v1/claims", status_code=201)
+    def submit_claim(request: ClaimIntakeRequest) -> dict[str, object]:
+        acknowledgement = acknowledge_explicit_claim(request.statement)
+        return {
+            "submission_id": str(acknowledgement.submission_id),
+            "raw_statement": acknowledgement.raw_statement,
+            "received_at": acknowledgement.received_at,
+            "accepted": acknowledgement.accepted,
+            "status": acknowledgement.status.value,
+            "persistence": acknowledgement.persistence,
         }
 
     return app

@@ -1,11 +1,11 @@
 # M2-C design: Explicit user-submitted claim intake
 
-**Status:** Design only. No intake API, classifier, retrieval, or verification implementation is
-introduced by this document.
+**Status:** M2-C1 implements the API portion of this design. No classifier, retrieval, or
+verification implementation is introduced.
 
 ## Goal
 
-M2-C will let a user explicitly submit the text they want examined as a claim. This is distinct
+M2-C lets a user explicitly submit the text they want examined as a claim. This is distinct
 from automatically deciding whether arbitrary prose is claim-like. An explicit submission may
 move to later processing when it is non-empty and within input limits; it must not be rejected
 solely because M2-B Candidate B classified it as subjective, a request, or uncertain.
@@ -15,15 +15,16 @@ solely because M2-B Candidate B classified it as subjective, a request, or uncer
 | Field | Purpose |
 | --- | --- |
 | `submission_id` | Stable identifier for later traceability. |
-| `raw_text` | Exact submitted text, preserved unchanged. |
-| `submitted_at` | Intake timestamp. |
-| `source_label` | Optional user-facing origin label. |
-| `intake_status` | `accepted_for_later_processing` or `invalid_input`; never a truth verdict. |
-| `input_limit_reason` | Present only for invalid size/empty input. |
-| `checkability_annotation` | Optional experimental observation only; never an acceptance gate. |
+| `raw_statement` | Exact submitted text, preserved unchanged. |
+| `received_at` | UTC intake timestamp. |
+| `status` | `accepted_for_later_processing`; never a truth verdict. |
+| `persistence` | `not_persisted` in M2-C1; never a durable-acceptance claim. |
+| `checkability_annotation` | Future optional experimental metadata only; never an acceptance gate. |
 
-The contract intentionally excludes a verdict, evidence, retrieval status, truth score, source
-ranking, or language-based acceptance rule.
+M2-C1 exposes `POST /api/v1/claims` with the implemented request/response details in the
+[M2-C1 API record](../experiments/m2-c1-explicit-claim-intake.md). The contract intentionally
+excludes a verdict, evidence, retrieval status, truth score, source ranking, or language-based
+acceptance rule.
 
 ## Flow
 

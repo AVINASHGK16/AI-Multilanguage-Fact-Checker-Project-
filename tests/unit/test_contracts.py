@@ -7,6 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from aiml24.contracts import (
+    ClaimIntakeAcknowledgement,
     ExtractedClaim,
     LanguageIdentificationResult,
     NormalizedInput,
@@ -88,6 +89,18 @@ def test_confidence_is_bounded() -> None:
             scripts=[ScriptCode.LATIN],
             confidence=1.1,
         )
+
+
+def test_claim_intake_acknowledgement_is_non_durable_and_preserves_exact_text() -> None:
+    statement = "  ನಾನು ಇದನ್ನು ಪರಿಶೀಲಿಸಲು ಬಯಸುತ್ತೇನೆ.  "
+    acknowledgement = ClaimIntakeAcknowledgement(
+        raw_statement=statement,
+        received_at=datetime.now(UTC),
+    )
+
+    assert acknowledgement.raw_statement == statement
+    assert acknowledgement.persistence == "not_persisted"
+    assert acknowledgement.accepted is True
 
 
 def test_multilingual_fixture_coverage() -> None:

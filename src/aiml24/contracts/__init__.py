@@ -2,6 +2,7 @@
 
 from .models import (
     CONTRACT_VERSION,
+    ClaimIntakeAcknowledgement,
     ExtractedClaim,
     LanguageIdentificationResult,
     NormalizedInput,
@@ -12,6 +13,7 @@ from .models import (
 
 __all__ = [
     "CONTRACT_VERSION",
+    "ClaimIntakeAcknowledgement",
     "ExtractedClaim",
     "LanguageIdentificationResult",
     "NormalizedInput",

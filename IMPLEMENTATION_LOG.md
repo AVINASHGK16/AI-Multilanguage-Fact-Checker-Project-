@@ -340,6 +340,15 @@ Documented a design-only explicit user-submitted claim flow. It validates struct
 and preserves raw text for later evidence work, without using M2-B Candidate B to approve or
 reject a submission. No endpoint, UI, model, retrieval, or verification behavior was added.
 
+## M2-C1 — Explicit claim intake API
+
+Added `POST /api/v1/claims` to accept structurally valid explicit multilingual statements up to
+5,000 Unicode characters. It preserves the text exactly and returns a UUID, UTC timestamp,
+`accepted_for_later_processing`, and `persistence="not_persisted"`. No database or other storage
+exists: duplicate requests receive separate acknowledgements and all acknowledgements are lost on
+restart. M2-B is not imported or invoked, so subjective and uncertain explicit submissions are
+accepted without a checkability gate.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local
