@@ -108,6 +108,14 @@ experimental checkability label is not an intake gate. See the
 [M2-C1 API record](docs/experiments/m2-c1-explicit-claim-intake.md). Accepted API submissions are
 explicitly non-durable until a persistence decision is approved.
 
+## M3-E1 synthetic retrieval experiment
+
+M3-E1 compares token overlap with a small in-process BM25 implementation over ten checked-in,
+developer-authored synthetic passages. The workbench renders the returned IDs, excerpts and raw
+scores with an explicit synthetic/unverified warning; it does not cite, verify, or judge anything.
+The frozen provisional evaluation and its limits are in
+[the M3-E1 record](docs/experiments/m3-e1-evidence-retrieval.md).
+
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read
 [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).
