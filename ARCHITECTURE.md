@@ -50,6 +50,19 @@ assessment rather than an accuracy guarantee. `ExtractedClaim` is a candidate cl
 verdict. `RetrievedEvidence` captures the exact excerpt and source used. `VerificationResult`
 links the outcome to evidence identifiers and supports explicit abstention.
 
+## M4-E1 evidence-evaluation boundary
+
+M4-E1 adds a processing-readiness check before any future NLI call. It records source admission,
+exact-excerpt integrity, and publication-time quality separately from lexical retrieval ranking.
+The only outcomes are `eligible_for_further_evaluation`, `needs_review`, and `excluded`; none is a
+truth or semantic-relevance verdict. M3-E1 synthetic `synthetic://` records remain excluded and
+are not coerced into `RetrievedEvidence`, whose URL field deliberately requires HTTP(S).
+
+`evidence_evaluation.NLIAdapter` is a Protocol for a future model adapter. No NLI model or
+automated verification is included. M3-E2 can provide an eligible candidate only after its source
+admission process independently records an approved source, exact retained excerpt, and usable
+publication metadata.
+
 ## Compatibility and deployment constraints
 
 - All source, test fixtures, logs, and future data stores must use UTF-8.

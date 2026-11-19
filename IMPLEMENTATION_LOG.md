@@ -371,3 +371,13 @@ evaluation produced A/B R@1 of 13/14 and 12/14, respectively, with both candidat
 deliberate cross-language case and correctly returning no result for 2/2 unrelated queries. This
 is a controlled demonstration experiment only; the complete methodology, latency figures, and
 failure analysis are in `docs/experiments/m3-e1-evidence-retrieval.md`.
+
+## M4-E1 — Evidence evaluation architecture
+
+Added a deterministic, non-verdict readiness layer for retrieved passages. It separately checks
+source provenance status, exact excerpt integrity, publication-date quality, and the limited
+meaning of a lexical score, returning only eligible, needs-review, or excluded processing status.
+Synthetic and withdrawn sources are excluded; pending admission, missing/ambiguous dates, and
+missing excerpt references require review. A typed NLI adapter Protocol and explicit unavailable
+adapter establish the future model boundary without installing a model or producing predictions.
+The M3-E2 connection remains blocked until an independently reviewed admitted source is available.
