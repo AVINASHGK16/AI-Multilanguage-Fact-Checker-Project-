@@ -316,6 +316,30 @@ displayed standalone `.`, `;`, and `।` tokens plus intact currency/date tokens
 traced to a stale local backend on port 8000; restarting the test servers on the current branch
 resolved it without a product-code change.
 
+## M2-B — Claim checkability experiment
+
+Added a strict contract and two dependency-free experiments that classify apparent checkability,
+not truth. The 14-case developer-authored provisional corpus covers English, Kannada, Hindi, and
+mixed-script examples of assertions, questions, opinions, requests, and uncertainty. Candidate A
+is deliberately abstaining (1/14); cue-based Candidate B matches 14/14 by design on this small
+cue-overlapping fixture. The result is documented as behavior verification, never model accuracy
+or a production-selection claim.
+
+### M2-B final local adversarial validation
+
+Added a separate 24-case developer-authored provisional adversarial set without changing Candidate
+A/B rules, labels, keywords, or thresholds. Candidate A abstained to `uncertain` and matched 5/24;
+Candidate B matched 13/24. Candidate B's three opinion-wrapped and three request-embedded factual
+assertions were false negatives, while three hedged futures and two ambiguous short fragments were
+false positives. The full confusion matrix, per-category breakdown, original 14-case in-sample
+result, and no-go recommendation for automated V1 classification are recorded in the M2-B report.
+
+## M2-C — Explicit claim intake design
+
+Documented a design-only explicit user-submitted claim flow. It validates structural input limits
+and preserves raw text for later evidence work, without using M2-B Candidate B to approve or
+reject a submission. No endpoint, UI, model, retrieval, or verification behavior was added.
+
 ### Workbench smoke test
 
 Using the React workbench at its configured `http://localhost:5173` origin and the real local

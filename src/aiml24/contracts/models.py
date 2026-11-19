@@ -36,6 +36,16 @@ class Verdict(StrEnum):
     NOT_ASSESSABLE = "not_assessable"
 
 
+class ClaimCheckability(StrEnum):
+    """Whether text appears to contain a potentially evidence-checkable proposition."""
+
+    CHECKABLE_ASSERTION = "checkable_assertion"
+    CHECKABLE_QUESTION = "checkable_question"
+    SUBJECTIVE_OPINION = "subjective_opinion"
+    REQUEST_NEEDS_CONTEXT = "request_needs_context"
+    UNCERTAIN = "uncertain"
+
+
 class ContractModel(BaseModel):
     """Base model with intentionally strict, versioned interchange semantics."""
 
@@ -70,6 +80,15 @@ class LanguageIdentificationResult(ContractModel):
     confidence: float = Field(ge=0.0, le=1.0)
     is_code_mixed: bool = False
     secondary_languages: list[LanguageCode] = Field(default_factory=list)
+
+
+class ClaimCheckabilityResult(ContractModel):
+    """Experimental checkability assessment, explicitly separate from truth verification."""
+
+    input_id: UUID
+    classification: ClaimCheckability
+    rationale: NonEmptyText
+    candidate: NonEmptyText
 
 
 class ExtractedClaim(ContractModel):

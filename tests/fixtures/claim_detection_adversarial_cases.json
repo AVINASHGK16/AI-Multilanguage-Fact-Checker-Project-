@@ -1,0 +1,29 @@
+{
+  "provenance": "Developer-authored provisional annotations for adversarial behavior analysis; not independently human-reviewed ground truth.",
+  "cases": [
+    {"id": "op_en", "category": "opinion_wrapped_assertion", "text": "I think Karnataka government launched a new scheme.", "expected": "checkable_assertion"},
+    {"id": "op_kn", "category": "opinion_wrapped_assertion", "text": "ನನಗೆ ಅನಿಸುತ್ತದೆ ಸರ್ಕಾರವು ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿತು.", "expected": "checkable_assertion"},
+    {"id": "op_hi", "category": "opinion_wrapped_assertion", "text": "मुझे लगता है सरकार ने योजना शुरू की।", "expected": "checkable_assertion"},
+    {"id": "q_en", "category": "checkable_question", "text": "Did the government announce the scheme?", "expected": "checkable_question"},
+    {"id": "q_kn", "category": "checkable_question", "text": "ಸರ್ಕಾರವು ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿತೇ?", "expected": "checkable_question"},
+    {"id": "q_hi", "category": "checkable_question", "text": "क्या सरकार ने योजना शुरू की?", "expected": "checkable_question"},
+    {"id": "r_en", "category": "request_embedded_claim", "text": "Please check the claim that Karnataka government launched a scheme.", "expected": "checkable_assertion"},
+    {"id": "r_kn", "category": "request_embedded_claim", "text": "ದಯವಿಟ್ಟು ಸರ್ಕಾರವು ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿತು ಎಂಬ ಹೇಳಿಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.", "expected": "checkable_assertion"},
+    {"id": "r_hi", "category": "request_embedded_claim", "text": "कृपया सरकार ने योजना शुरू की इस दावे की जाँच करें।", "expected": "checkable_assertion"},
+    {"id": "speech_en", "category": "reported_speech", "text": "The minister said the government launched the scheme.", "expected": "checkable_assertion"},
+    {"id": "speech_kn", "category": "reported_speech", "text": "ಸಚಿವರು ಸರ್ಕಾರವು ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿತು ಎಂದು ಹೇಳಿದರು.", "expected": "checkable_assertion"},
+    {"id": "speech_hi", "category": "reported_speech", "text": "मंत्री ने कहा कि सरकार ने योजना शुरू की।", "expected": "checkable_assertion"},
+    {"id": "neg_en", "category": "negation", "text": "Karnataka government did not launch the scheme.", "expected": "checkable_assertion"},
+    {"id": "neg_kn", "category": "negation", "text": "ಸರ್ಕಾರವು ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲಿಲ್ಲ.", "expected": "checkable_assertion"},
+    {"id": "neg_hi", "category": "negation", "text": "सरकार ने योजना शुरू नहीं की।", "expected": "checkable_assertion"},
+    {"id": "future_en", "category": "future_uncertain", "text": "The government may launch a scheme tomorrow.", "expected": "uncertain"},
+    {"id": "future_kn", "category": "future_uncertain", "text": "ಸರ್ಕಾರವು ನಾಳೆ ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಬಹುದು.", "expected": "uncertain"},
+    {"id": "future_hi", "category": "future_uncertain", "text": "सरकार कल योजना शुरू कर सकती है।", "expected": "uncertain"},
+    {"id": "head_en", "category": "headline_fragment", "text": "New Karnataka government scheme launched", "expected": "checkable_assertion"},
+    {"id": "head_hi", "category": "headline_fragment", "text": "नई सरकारी योजना शुरू", "expected": "checkable_assertion"},
+    {"id": "subj_en", "category": "subjective_statement", "text": "Bengaluru is beautiful.", "expected": "subjective_opinion"},
+    {"id": "subj_hi", "category": "subjective_statement", "text": "बेंगलुरु सुंदर है।", "expected": "subjective_opinion"},
+    {"id": "amb_scheme", "category": "ambiguous_short", "text": "Scheme?", "expected": "uncertain"},
+    {"id": "amb_beautiful", "category": "ambiguous_short", "text": "Beautiful.", "expected": "uncertain"}
+  ]
+}

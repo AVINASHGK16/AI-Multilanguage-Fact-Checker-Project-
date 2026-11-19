@@ -167,3 +167,27 @@ dates/currency/numbers intact. **Status:** Experimental; not production-selected
 **Consequences and revisit conditions:** Raw and normalized offsets remain distinct coordinate
 systems. Revisit after native-speaker review, code-mixed/abbreviation/entity coverage, and a
 downstream offset-mapping policy.
+
+## DL-011 — M2-B claim checkability experiment
+
+**Problem:** A fact-checking system must distinguish potentially checkable content from truth.
+
+**Decision:** Compare a syntax-only abstention baseline with a small, explicit cue baseline.
+Classifications describe checkability only and exclude verification, evidence, and truth scores.
+**Status:** Experimental; no production classifier is selected.
+
+**Consequences and revisit conditions:** Cue lists are not general multilingual understanding. Revisit
+only with native-speaker-reviewed held-out labels, annotation guidance, code-mixed/romanized/error
+analysis, and an explicit multi-claim and abstention policy.
+
+## DL-012 — M2-C explicit user-submitted claim intake
+
+**Problem:** User intent to submit text for later review is separate from an experimental
+classifier's checkability assessment.
+
+**Decision:** Design M2-C so structural validation and explicit user submission control intake.
+M2-B output may be optional explanatory metadata but must not automatically approve or reject a
+submission. **Status:** Design only; no endpoint or workflow is selected.
+
+**Consequences and revisit conditions:** Before implementation, resolve privacy/retention, multi-
+claim handling, user explanations, and the link to later evidence-oriented stages.

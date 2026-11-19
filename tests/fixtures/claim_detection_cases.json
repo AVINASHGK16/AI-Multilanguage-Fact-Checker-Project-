@@ -1,0 +1,19 @@
+{
+  "provenance": "Developer-authored provisional labels; not independent human review.",
+  "cases": [
+    {"id": "en_assertion", "text": "Karnataka government launched a new scheme.", "expected": "checkable_assertion"},
+    {"id": "en_question", "text": "Did Karnataka government launch a new scheme?", "expected": "checkable_question"},
+    {"id": "en_opinion", "text": "I think Bengaluru is beautiful.", "expected": "subjective_opinion"},
+    {"id": "en_request", "text": "Please check this government scheme.", "expected": "request_needs_context"},
+    {"id": "kn_assertion", "text": "ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ಹೊಸ ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿತು.", "expected": "checkable_assertion"},
+    {"id": "kn_question", "text": "ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ಹೊಸ ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿತೇ?", "expected": "checkable_question"},
+    {"id": "kn_opinion", "text": "ನನಗೆ ಬೆಂಗಳೂರು ಸುಂದರವಾಗಿದೆ.", "expected": "subjective_opinion"},
+    {"id": "kn_request", "text": "ದಯವಿಟ್ಟು ಈ ಸರ್ಕಾರದ ಯೋಜನೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.", "expected": "request_needs_context"},
+    {"id": "hi_assertion", "text": "कर्नाटक सरकार ने नई योजना शुरू की।", "expected": "checkable_assertion"},
+    {"id": "hi_question", "text": "क्या कर्नाटक सरकार ने नई योजना शुरू की?", "expected": "checkable_question"},
+    {"id": "hi_opinion", "text": "मुझे बेंगलुरु सुंदर लगता है।", "expected": "subjective_opinion"},
+    {"id": "hi_request", "text": "कृपया इस सरकारी योजना की जाँच करें।", "expected": "request_needs_context"},
+    {"id": "mixed_assertion", "text": "Karnataka ಸರ್ಕಾರ launched a scheme.", "expected": "checkable_assertion"},
+    {"id": "uncertain", "text": "Maybe tomorrow.", "expected": "uncertain"}
+  ]
+}
