@@ -116,6 +116,14 @@ scores with an explicit synthetic/unverified warning; it does not cite, verify, 
 The frozen provisional evaluation and its limits are in
 [the M3-E1 record](docs/experiments/m3-e1-evidence-retrieval.md).
 
+## M4-E1 evidence evaluation architecture
+
+M4-E1 provides a deterministic provenance, excerpt-integrity, temporal-metadata, and readiness
+boundary before any future NLI model. It does not infer truth, semantic relevance, entailment, or
+contradiction. The NLI interface is model-independent and currently returns an explicit
+unavailable state when no adapter is configured. Read the
+[M4-E1 design record](docs/design/m4-e1-evidence-evaluation.md).
+
 For detailed boundaries, read [`ARCHITECTURE.md`](ARCHITECTURE.md). For decision rationale, read
 [`DECISION_LOG.md`](DECISION_LOG.md) and [`docs/adr/`](docs/adr/). For completed work, read
 [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).
