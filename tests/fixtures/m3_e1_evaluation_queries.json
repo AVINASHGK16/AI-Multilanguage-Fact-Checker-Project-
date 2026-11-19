@@ -1,0 +1,21 @@
+{
+  "provenance": "Developer-authored provisional relevance annotations for M3-E1. They are not independent human-reviewed ground truth.",
+  "queries": [
+    {"id": "en-education", "category": "english_same_language", "language": "en", "query": "Karnataka government students ₹50,000 2027", "relevant_ids": ["syn-en-education-2027-p1"]},
+    {"id": "kn-education", "category": "kannada_same_language", "language": "kn", "query": "ಕರ್ನಾಟಕ ಸರ್ಕಾರ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ₹50,000 2027", "relevant_ids": ["syn-kn-education-2027-p1"]},
+    {"id": "hi-education", "category": "hindi_same_language", "language": "hi", "query": "कर्नाटक सरकार छात्रों को ₹50,000 2027", "relevant_ids": ["syn-hi-education-2027-p1"]},
+    {"id": "mixed-education", "category": "mixed_script", "language": "und", "query": "Karnataka ಸರ್ಕಾರ Metro ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ₹50,000", "relevant_ids": ["syn-mixed-p1"]},
+    {"id": "cross-language-no-shared-vocabulary", "category": "cross_language", "language": "kn", "query": "ಸರ್ಕಾರ ವಿದ್ಯಾರ್ಥಿ ನೆರವು", "relevant_ids": ["syn-hi-education-2027-p1"]},
+    {"id": "negation", "category": "negation", "language": "en", "query": "Karnataka will not give all students money", "relevant_ids": ["syn-en-education-2027-p1"]},
+    {"id": "amount", "category": "quantity", "language": "en", "query": "eligible students ₹25,000 scholarship", "relevant_ids": ["syn-en-scholarship-p1"]},
+    {"id": "date", "category": "date", "language": "en", "query": "announcement 2027-05-12 ₹50,000", "relevant_ids": ["syn-date-p1"]},
+    {"id": "transport", "category": "english_same_language", "language": "en", "query": "Bengaluru Metro service 2027", "relevant_ids": ["syn-en-transport-p1"]},
+    {"id": "kn-health", "category": "kannada_same_language", "language": "kn", "query": "ಕರ್ನಾಟಕ ಆರೋಗ್ಯ ಶಿಬಿರ ಘೋಷಣೆ", "relevant_ids": ["syn-kn-health-p1"]},
+    {"id": "hi-health", "category": "hindi_same_language", "language": "hi", "query": "कर्नाटक स्वास्थ्य शिविर घोषणा", "relevant_ids": ["syn-hi-health-p1"]},
+    {"id": "agriculture", "category": "english_same_language", "language": "en", "query": "farmers monsoon rainfall guidance", "relevant_ids": ["syn-en-unrelated-p1"]},
+    {"id": "similar-factual-difference", "category": "negation", "language": "en", "query": "Karnataka will give every student ₹50,000", "relevant_ids": ["syn-en-education-2027-p1"]},
+    {"id": "mixed-transport", "category": "mixed_script", "language": "und", "query": "ಬೆಂಗಳೂರು Metro service normally", "relevant_ids": ["syn-en-transport-p1"]},
+    {"id": "unrelated-space", "category": "no_relevant_passage", "language": "en", "query": "space telescope orbital observation", "relevant_ids": []},
+    {"id": "unrelated-tamil", "category": "no_relevant_passage", "language": "ta", "query": "தமிழ் கடல் ஆராய்ச்சி", "relevant_ids": []}
+  ]
+}

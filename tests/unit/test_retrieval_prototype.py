@@ -1,4 +1,6 @@
-from aiml24.retrieval.prototype import retrieve
+import json
+
+from aiml24.retrieval.prototype import CORPUS, retrieve
 
 
 def test_candidates_rank_synthetic_education_passage_and_filter_no_result() -> None:
@@ -17,3 +19,9 @@ def test_retrieval_is_deterministic_and_preserves_source_excerpt() -> None:
         (hit.passage_id, hit.rank) for hit in second
     ]
     assert all(hit.url.startswith("synthetic://") and hit.excerpt for hit in first)
+    assert [hit.score for hit in first] == sorted((hit.score for hit in first), reverse=True)
+    corpus_excerpts = {
+        passage["passage_id"]: passage["excerpt"]
+        for passage in json.loads(CORPUS.read_text(encoding="utf-8"))["passages"]
+    }
+    assert all(corpus_excerpts[hit.passage_id] == hit.excerpt for hit in first)

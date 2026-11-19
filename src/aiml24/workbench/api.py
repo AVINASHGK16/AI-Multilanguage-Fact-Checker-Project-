@@ -72,6 +72,13 @@ class RetrieveRequest(ExperimentRequest):
     candidate: Literal["A", "B"] = "B"
     top_k: int = Field(default=3, ge=1, le=5)
 
+    @field_validator("text")
+    @classmethod
+    def query_must_contain_non_whitespace(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("text must contain at least one non-whitespace character")
+        return value
+
 
 def create_app(model_path: Path | None = None) -> FastAPI:
     """Create an app with a supplied test path or configured local model path."""

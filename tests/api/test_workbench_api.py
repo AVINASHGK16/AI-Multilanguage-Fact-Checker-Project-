@@ -111,3 +111,13 @@ def test_retrieval_endpoint_returns_traceable_synthetic_results() -> None:
     assert body["original_query"] == "Karnataka government ₹50,000"
     assert body["results"][0]["url"].startswith("synthetic://")
     assert "not truth confidence" in body["limitations"]
+
+
+def test_retrieval_endpoint_rejects_empty_queries_and_invalid_top_k() -> None:
+    client = TestClient(create_app())
+
+    assert client.post("/api/experiments/retrieve", json={"text": "   "}).status_code == 422
+    assert (
+        client.post("/api/experiments/retrieve", json={"text": "query", "top_k": 6}).status_code
+        == 422
+    )

@@ -191,3 +191,18 @@ submission. **Status:** Design only; no endpoint or workflow is selected.
 
 **Consequences and revisit conditions:** Before implementation, resolve privacy/retention, multi-
 claim handling, user explanations, and the link to later evidence-oriented stages.
+
+## DL-013 — M3-E1 local lexical retrieval remains experimental
+
+**Problem:** Later verification needs traceable candidate evidence, but selecting a source system
+or semantic retrieval model before provenance and relevance evaluation would overstate capability.
+
+**Decision:** Compare deterministic token overlap and BM25 only on a checked-in, explicitly
+synthetic corpus. Keep raw scores and excerpts traceable, filter zero-overlap results, and expose
+the experiment in the local workbench with an unverified-source warning. **Status:**
+Experimental; no production retrieval algorithm is selected.
+
+**Consequences and revisit conditions:** The experiment cannot retrieve real evidence, bridge
+languages, understand negation, or establish truth. Revisit only after a licensed, verified source
+corpus, source metadata/freshness policy, independently reviewed multilingual relevance labels,
+and a separate approval for any embedding or external retrieval capability.

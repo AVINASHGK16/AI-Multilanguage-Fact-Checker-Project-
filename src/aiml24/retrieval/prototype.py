@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter_ns
 
@@ -31,9 +32,7 @@ class RetrievalHit:
 
 
 def _tokens(text: str) -> list[str]:
-    raw = RawInput(
-        text=text, received_at=__import__("datetime").datetime.now(__import__("datetime").UTC)
-    )
+    raw = RawInput(text=text, received_at=datetime.now(UTC))
     return [t.text.casefold() for t in tokenize_candidate_b(raw, text).tokens if t.kind != "punct"]
 
 

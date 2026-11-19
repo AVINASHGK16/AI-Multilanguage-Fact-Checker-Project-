@@ -360,3 +360,14 @@ showed uncertainty. A romanized Kannada statement, `Idu sari alla anta helidaru.
 successful result. The UI showed backend data rather than mock output. Access from `127.0.0.1:5173`
 was rejected by the deliberately localhost-only CORS policy; that is configuration enforcement,
 not a changed application defect.
+
+## M3-E1 — Local evidence retrieval evaluation
+
+Added two deterministic local lexical retrieval candidates and a ten-passage developer-authored
+synthetic corpus. `POST /api/experiments/retrieve` and the workbench now expose the exact original
+query, method, ranks, raw scores, excerpts and unverified synthetic source metadata without
+producing citations, verification outcomes, or truth claims. The frozen 16-query provisional
+evaluation produced A/B R@1 of 13/14 and 12/14, respectively, with both candidates failing the
+deliberate cross-language case and correctly returning no result for 2/2 unrelated queries. This
+is a controlled demonstration experiment only; the complete methodology, latency figures, and
+failure analysis are in `docs/experiments/m3-e1-evidence-retrieval.md`.

@@ -38,7 +38,9 @@ The React/Vite client calls only local FastAPI experiment routes. Request valida
 in `aiml24.workbench.api`; experiment algorithms and the explicit-claim intake service remain
 outside HTTP routing. `POST /api/v1/claims` accepts a structurally valid explicit statement and
 returns a non-durable acknowledgement. The workbench has no database, authentication, retrieval,
-verdict, or model download capability and is not a fact-checking application.
+verdict, or model download capability and is not a fact-checking application. M3-E1 adds only a
+local retrieval experiment over a checked-in synthetic corpus; it exposes exact excerpts and
+synthetic identifiers but never makes them real citations, verified sources, or verdict evidence.
 
 ## Contract flow
 
