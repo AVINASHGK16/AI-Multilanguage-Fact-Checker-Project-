@@ -1,0 +1,33 @@
+{
+  "provenance": "Developer-authored provisional literal-span annotations; not independently reviewed ground truth.",
+  "cases": [
+    {"id":"core_kn","category":"core","text":"ಕರ್ನಾಟಕ ಸರ್ಕಾರವು 2027ರಲ್ಲಿ ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ₹50,000 ನೀಡುವುದಿಲ್ಲ.","expected":[["actor","ಕರ್ನಾಟಕ ಸರ್ಕಾರವು",0],["year","2027",0],["population","ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ",0],["amount","₹50,000",0],["negation","ನೀಡುವುದಿಲ್ಲ",0]]},
+    {"id":"core_hi","category":"core","text":"कर्नाटक सरकार 2027 में सभी छात्रों को ₹50,000 नहीं देगी।","expected":[["actor","कर्नाटक सरकार",0],["year","2027",0],["population","सभी छात्रों को",0],["amount","₹50,000",0],["negation","नहीं",0]]},
+    {"id":"core_en","category":"core","text":"Karnataka government will not give all students ₹50,000 in 2027.","expected":[["actor","Karnataka government",0],["negation","not",0],["population","all students",0],["amount","₹50,000",0],["year","2027",0]]},
+    {"id":"mixed","category":"mixed_script","text":"Karnataka government ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ₹50,000 ನೀಡುವುದಿಲ್ಲ in 2027.","expected":[["actor","Karnataka government",0],["population","ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ",0],["amount","₹50,000",0],["negation","ನೀಡುವುದಿಲ್ಲ",0],["year","2027",0]]},
+    {"id":"repeat_year","category":"repeated","text":"2027 and 2027 are mentioned by Karnataka government.","expected":[["year","2027",0],["year","2027",1],["actor","Karnataka government",0]]},
+    {"id":"repeat_amount","category":"repeated","text":"Karnataka government listed ₹50,000 and ₹50,000.","expected":[["actor","Karnataka government",0],["amount","₹50,000",0],["amount","₹50,000",1]]},
+    {"id":"suffix_kn","category":"unicode_boundary","text":"2027ರಲ್ಲಿ ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ಯೋಜನೆ ನೀಡುವುದಿಲ್ಲ.","expected":[["year","2027",0],["actor","ಕರ್ನಾಟಕ ಸರ್ಕಾರವು",0],["negation","ನೀಡುವುದಿಲ್ಲ",0]]},
+    {"id":"suffix_hi","category":"unicode_boundary","text":"कर्नाटक सरकार 2027में नहीं देगी।","expected":[["actor","कर्नाटक सरकार",0],["year","2027",0],["negation","नहीं",0]]},
+    {"id":"date_number","category":"ambiguous_number","text":"The date is 12/05/2027 and amount is 50000.","expected":[]},
+    {"id":"phone","category":"ambiguous_number","text":"Call 20271234, not Karnataka government.","expected":[["negation","not",0],["actor","Karnataka government",0]]},
+    {"id":"range","category":"ambiguous_number","text":"From 2027 to 2028, Karnataka government spent ₹50,000.","expected":[["year","2027",0],["year","2028",0],["actor","Karnataka government",0],["amount","₹50,000",0]]},
+    {"id":"missing","category":"missing_entities","text":"A policy will change soon.","expected":[]},
+    {"id":"unresolved_actor","category":"missing_entities","text":"The state will give ₹50,000 in 2027.","expected":[["amount","₹50,000",0],["year","2027",0]]},
+    {"id":"neg_scope","category":"negation_scope","text":"Karnataka government will not give ₹50,000.","expected":[["actor","Karnataka government",0],["negation","not",0],["amount","₹50,000",0]]},
+    {"id":"double_neg_en","category":"negation_scope","text":"Karnataka government is not not giving ₹50,000.","expected":[["actor","Karnataka government",0],["negation","not",0],["negation","not",1],["amount","₹50,000",0]]},
+    {"id":"double_neg_hi","category":"negation_scope","text":"कर्नाटक सरकार नहीं नहीं देगी।","expected":[["actor","कर्नाटक सरकार",0],["negation","नहीं",0],["negation","नहीं",1]]},
+    {"id":"eligibility_en","category":"exception_eligibility","text":"Karnataka government gives all students ₹50,000 except final-year students.","expected":[["actor","Karnataka government",0],["population","all students",0],["amount","₹50,000",0]]},
+    {"id":"eligibility_kn","category":"exception_eligibility","text":"ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ₹50,000 ನೀಡುತ್ತದೆ, ಆದರೆ ಕೆಲವರಿಗೆ ಅಲ್ಲ.","expected":[["actor","ಕರ್ನಾಟಕ ಸರ್ಕಾರವು",0],["population","ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ",0],["amount","₹50,000",0]]},
+    {"id":"named_en","category":"named_entity","text":"Bengaluru Mayor met Karnataka government in 2027.","expected":[["actor","Karnataka government",0],["year","2027",0]]},
+    {"id":"named_mixed","category":"named_entity","text":"Bengaluru Metro ಮತ್ತು ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ₹50,000 ಘೋಷಿಸಿತು.","expected":[["actor","ಕರ್ನಾಟಕ ಸರ್ಕಾರವು",0],["amount","₹50,000",0]]},
+    {"id":"usd","category":"unsupported_currency","text":"Karnataka government gives $50,000 in 2027.","expected":[["actor","Karnataka government",0],["year","2027",0]]},
+    {"id":"rupees_word","category":"unsupported_currency","text":"कर्नाटक सरकार 50000 रुपये देगी।","expected":[["actor","कर्नाटक सरकार",0]]},
+    {"id":"indian_format","category":"unsupported_currency","text":"ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ₹50 ಲಕ್ಷ ನೀಡುತ್ತದೆ.","expected":[["actor","ಕರ್ನಾಟಕ ಸರ್ಕಾರವು",0]]},
+    {"id":"punctuation","category":"unicode_boundary","text":"(Karnataka government), 2027—₹50,000; not all students.","expected":[["actor","Karnataka government",0],["year","2027",0],["amount","₹50,000",0],["negation","not",0],["population","all students",0]]},
+    {"id":"actor_only","category":"missing_entities","text":"ಕರ್ನಾಟಕ ಸರ್ಕಾರವು ಮಾತನಾಡಿತು.","expected":[["actor","ಕರ್ನಾಟಕ ಸರ್ಕಾರವು",0]]},
+    {"id":"year_suffix_2","category":"unicode_boundary","text":"2027ರಲ್ಲಿ ₹50,000 ನೀಡುವುದಿಲ್ಲ.","expected":[["year","2027",0],["amount","₹50,000",0],["negation","ನೀಡುವುದಿಲ್ಲ",0]]},
+    {"id":"population_only","category":"exception_eligibility","text":"all students are eligible, except those absent.","expected":[["population","all students",0]]},
+    {"id":"unknown_currency","category":"unsupported_currency","text":"Karnataka government gives EUR 50000.","expected":[["actor","Karnataka government",0]]}
+  ]
+}
