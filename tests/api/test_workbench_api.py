@@ -100,3 +100,14 @@ def test_tokenize_endpoint_reports_separate_raw_and_normalized_offsets() -> None
         "kind": "currency",
     }
     assert "separate coordinate systems" in body["offset_warning"]
+
+
+def test_retrieval_endpoint_returns_traceable_synthetic_results() -> None:
+    response = TestClient(create_app()).post(
+        "/api/experiments/retrieve", json={"text": "Karnataka government ₹50,000", "candidate": "B"}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["original_query"] == "Karnataka government ₹50,000"
+    assert body["results"][0]["url"].startswith("synthetic://")
+    assert "not truth confidence" in body["limitations"]

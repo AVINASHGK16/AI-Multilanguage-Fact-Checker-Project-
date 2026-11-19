@@ -28,6 +28,7 @@ from aiml24.input_understanding.tokenization import (
     tokenize_candidate_a,
     tokenize_candidate_b,
 )
+from aiml24.retrieval.prototype import retrieve
 
 MAX_INPUT_CHARS = 10_000
 MAX_CLAIM_CHARS = 5_000
@@ -65,6 +66,11 @@ class ClaimIntakeRequest(WorkbenchModel):
         if not value.strip():
             raise ValueError("statement must contain at least one non-whitespace character")
         return value
+
+
+class RetrieveRequest(ExperimentRequest):
+    candidate: Literal["A", "B"] = "B"
+    top_k: int = Field(default=3, ge=1, le=5)
 
 
 def create_app(model_path: Path | None = None) -> FastAPI:
@@ -199,6 +205,18 @@ def create_app(model_path: Path | None = None) -> FastAPI:
             "accepted": acknowledgement.accepted,
             "status": acknowledgement.status.value,
             "persistence": acknowledgement.persistence,
+        }
+
+    @app.post("/api/experiments/retrieve")
+    def retrieve_experiment(request: RetrieveRequest) -> dict[str, object]:
+        corpus_id, hits, latency_ns = retrieve(request.text, request.candidate, request.top_k)
+        return {
+            "original_query": request.text,
+            "method": request.candidate,
+            "corpus_id": corpus_id,
+            "latency_ns": latency_ns,
+            "limitations": "Synthetic corpus only; retrieval scores are not truth confidence.",
+            "results": [hit.__dict__ for hit in hits],
         }
 
     return app
