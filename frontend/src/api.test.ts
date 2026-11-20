@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { messageForApiFailure, readJsonResponse } from "./api";
+import { messageForApiFailure, messageForNetworkFailure, readJsonResponse } from "./api";
 
 describe("workbench API response handling", () => {
   it("reports non-JSON API failures clearly", async () => {
@@ -17,6 +17,13 @@ describe("workbench API response handling", () => {
     assert.match(
       messageForApiFailure(response, { detail: [{ msg: "Field required" }] }),
       /Field required/,
+    );
+  });
+
+  it("distinguishes an unreachable API from an HTTP response", () => {
+    assert.equal(
+      messageForNetworkFailure(new TypeError("Failed to fetch")),
+      "The local API could not be reached. Start the backend or check the configured API address.",
     );
   });
 });

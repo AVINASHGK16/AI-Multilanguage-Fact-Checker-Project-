@@ -29,6 +29,13 @@ export function messageForApiFailure(response: Response, body: Json): string {
   return `API request failed (HTTP ${response.status}).`;
 }
 
+export function messageForNetworkFailure(error: unknown): string {
+  if (error instanceof TypeError) {
+    return "The local API could not be reached. Start the backend or check the configured API address.";
+  }
+  return error instanceof Error ? error.message : "Unexpected API error.";
+}
+
 export async function postJson(
   url: string,
   body: Json,
