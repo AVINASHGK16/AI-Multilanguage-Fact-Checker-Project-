@@ -97,6 +97,54 @@ def test_real_mode_reports_not_ready_without_synthetic_fallback() -> None:
 
 
 @pytest.mark.parametrize(
+    ("requested_mode", "returned_batch_mode"),
+    [
+        (RetrievalMode.REAL_SOURCE, RetrievalMode.SYNTHETIC_EXPERIMENT),
+        (RetrievalMode.SYNTHETIC_EXPERIMENT, RetrievalMode.REAL_SOURCE),
+    ],
+)
+def test_mismatched_provider_batch_mode_fails_closed_before_assessment_or_nli(
+    requested_mode: RetrievalMode, returned_batch_mode: RetrievalMode
+) -> None:
+    provider = FixedProvider(
+        requested_mode,
+        RetrievalBatch(returned_batch_mode, "wrong-corpus", (_candidate(),), True),
+    )
+    nli = RecordingNLI()
+    coordinator = SynchronousClaimCoordinator(
+        synthetic_provider=provider
+        if requested_mode == RetrievalMode.SYNTHETIC_EXPERIMENT
+        else None,
+        real_source_provider=provider if requested_mode == RetrievalMode.REAL_SOURCE else None,
+        nli_adapter=nli,
+    )
+
+    result = coordinator.process(acknowledge_explicit_claim("  exact claim\n"), requested_mode)
+
+    assert result.processing_status == ProcessingStatus.PROVIDER_CONTRACT_ERROR
+    assert result.retrieval_mode == requested_mode
+    assert result.original_claim == "  exact claim\n"
+    assert result.persistence == "not_persisted"
+    assert result.evidence_assessments == ()
+    assert result.nli_invocations == ()
+    assert nli.requests == []
+    assert "not requested mode" in result.blocking_reasons[0]
+
+
+def test_mismatched_selected_provider_declaration_is_not_called() -> None:
+    provider = FixedProvider(
+        RetrievalMode.SYNTHETIC_EXPERIMENT,
+        RetrievalBatch(RetrievalMode.REAL_SOURCE, "test-corpus", (_candidate(),), True),
+    )
+    result = SynchronousClaimCoordinator(real_source_provider=provider).process(
+        acknowledge_explicit_claim("claim"), RetrievalMode.REAL_SOURCE
+    )
+
+    assert result.processing_status == ProcessingStatus.PROVIDER_CONTRACT_ERROR
+    assert provider.received_claims == []
+
+
+@pytest.mark.parametrize(
     "candidate",
     [
         _candidate(recorded_excerpt="altered source record"),

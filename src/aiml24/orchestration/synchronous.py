@@ -33,6 +33,7 @@ class RetrievalMode(StrEnum):
 
 class ProcessingStatus(StrEnum):
     CORPUS_NOT_READY = "corpus_not_ready"
+    PROVIDER_CONTRACT_ERROR = "provider_contract_error"
     SYNTHETIC_EXPERIMENT_COMPLETE = "synthetic_experiment_complete"
     EVIDENCE_NOT_ELIGIBLE = "evidence_not_eligible"
     NLI_UNAVAILABLE = "nli_unavailable"
@@ -147,11 +148,28 @@ class SynchronousClaimCoordinator:
     def process(
         self, acknowledgement: ClaimIntakeAcknowledgement, mode: RetrievalMode
     ) -> ProcessingResult:
-        batch = self._provider_for(mode).retrieve_candidates(acknowledgement.raw_statement)
+        provider = self._provider_for(mode)
+        if provider.mode != mode:
+            return self._provider_contract_error(
+                acknowledgement,
+                mode,
+                f"Selected provider declares mode '{provider.mode}', not requested mode '{mode}'.",
+            )
+        batch = provider.retrieve_candidates(acknowledgement.raw_statement)
+        if batch.mode != mode:
+            return self._result(
+                acknowledgement,
+                batch,
+                mode,
+                ProcessingStatus.PROVIDER_CONTRACT_ERROR,
+                (),
+                (f"Provider returned batch mode '{batch.mode}', not requested mode '{mode}'.",),
+            )
         if not batch.corpus_ready:
             return self._result(
                 acknowledgement,
                 batch,
+                mode,
                 ProcessingStatus.CORPUS_NOT_READY,
                 (),
                 batch.blocking_reasons,
@@ -165,6 +183,7 @@ class SynchronousClaimCoordinator:
             return self._result(
                 acknowledgement,
                 batch,
+                mode,
                 ProcessingStatus.SYNTHETIC_EXPERIMENT_COMPLETE,
                 assessments,
                 batch.blocking_reasons + assessment_reasons,
@@ -178,6 +197,7 @@ class SynchronousClaimCoordinator:
             return self._result(
                 acknowledgement,
                 batch,
+                mode,
                 ProcessingStatus.EVIDENCE_NOT_ELIGIBLE,
                 assessments,
                 batch.blocking_reasons + assessment_reasons,
@@ -199,6 +219,7 @@ class SynchronousClaimCoordinator:
         return self._result(
             acknowledgement,
             batch,
+            mode,
             ProcessingStatus.NLI_UNAVAILABLE
             if unavailable
             else ProcessingStatus.NLI_COMPLETED_NO_VERDICT,
@@ -220,6 +241,7 @@ class SynchronousClaimCoordinator:
     def _result(
         acknowledgement: ClaimIntakeAcknowledgement,
         batch: RetrievalBatch,
+        requested_mode: RetrievalMode,
         status: ProcessingStatus,
         assessments: tuple[EvidenceAssessment, ...],
         reasons: tuple[str, ...],
@@ -229,12 +251,30 @@ class SynchronousClaimCoordinator:
             original_claim=acknowledgement.raw_statement,
             submission_id=acknowledgement.submission_id,
             persistence=acknowledgement.persistence,
-            retrieval_mode=batch.mode,
+            retrieval_mode=requested_mode,
             processing_status=status,
             corpus_id=batch.corpus_id,
             evidence_assessments=assessments,
             nli_invocations=invocations,
             blocking_reasons=reasons,
+        )
+
+    @staticmethod
+    def _provider_contract_error(
+        acknowledgement: ClaimIntakeAcknowledgement,
+        requested_mode: RetrievalMode,
+        reason: str,
+    ) -> ProcessingResult:
+        return ProcessingResult(
+            original_claim=acknowledgement.raw_statement,
+            submission_id=acknowledgement.submission_id,
+            persistence=acknowledgement.persistence,
+            retrieval_mode=requested_mode,
+            processing_status=ProcessingStatus.PROVIDER_CONTRACT_ERROR,
+            corpus_id=None,
+            evidence_assessments=(),
+            nli_invocations=(),
+            blocking_reasons=(reason,),
         )
 
 
