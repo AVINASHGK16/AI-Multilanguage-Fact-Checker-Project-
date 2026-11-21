@@ -36,6 +36,13 @@ export function messageForNetworkFailure(error: unknown): string {
   return error instanceof Error ? error.message : "Unexpected API error.";
 }
 
+/** Resolve old origin-only overrides and newer explicit API prefixes without adding /api twice. */
+export function resolveApiBaseUrl(configured: string | undefined): string {
+  const value = (configured ?? "").trim().replace(/\/+$/, "");
+  if (!value) return "/api";
+  return /^https?:\/\/[^/?#]+$/i.test(value) ? `${value}/api` : value;
+}
+
 export async function postJson(
   url: string,
   body: Json,

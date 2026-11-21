@@ -20,8 +20,11 @@ npm run dev
 
 In development the browser uses relative `/api` requests and Vite proxies them to
 `http://127.0.0.1:8000` by default. Set `VITE_DEV_API_PROXY_TARGET` to change that local proxy
-target. Set `VITE_API_BASE_URL` only for an explicit deployment API base; production hosting must
-route its relative `/api` path itself and is never silently sent to localhost. The default backend
+target. `VITE_API_BASE_URL` accepts either a legacy origin-only value (for example
+`http://localhost:8000`, to which `/api` is appended) or an explicit API prefix (for example
+`https://api.example.com/api`); it never appends a second `/api` to an existing prefix.
+Production hosting must route the default relative `/api` path itself and is never silently sent
+to localhost. The default backend
 CORS origin is `http://localhost:5173`; set `AIML24_FRONTEND_ORIGIN` for direct cross-origin use.
 Set `AIML24_FASTTEXT_MODEL` for an already provisioned model path. Neither the UI nor the API
 downloads a model.

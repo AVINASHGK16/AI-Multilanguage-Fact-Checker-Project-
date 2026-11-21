@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { messageForApiFailure, messageForNetworkFailure, postJson, type Json } from "./api";
+import { messageForApiFailure, messageForNetworkFailure, postJson, resolveApiBaseUrl, type Json } from "./api";
 import { analysisRequest, canSubmitClaim, claimIsNonPersistent, MAX_ANALYSIS_CHARS, MAX_CLAIM_CHARS, RequestVersion, retrievalItems, retrievalRequest, syntheticWarning, type AnalysisKind } from "./workbench";
 import "./style.css";
 
-const API = (import.meta.env.VITE_API_BASE_URL ?? "/api").replace(/\/$/, "");
+const API = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 const SYNTHETIC_WARNING = "Synthetic test data — not verified real-world evidence.";
 
 function useLatestRequest() {
