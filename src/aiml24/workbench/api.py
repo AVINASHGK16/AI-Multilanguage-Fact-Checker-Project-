@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from aiml24.claim_processing.intake import acknowledge_explicit_claim
 from aiml24.contracts.models import LanguageCode, RawInput
 from aiml24.evidence_evaluation.mdeberta_adapter import configured_mdeberta_adapter
+from aiml24.evidence_evaluation.nli import NLIRequest, UnavailableNLIAdapter
 from aiml24.input_understanding.fasttext_adapter import (
     FastTextLanguageIdentifier,
     ModelArtifactError,
@@ -82,6 +83,18 @@ class ClaimProcessRequest(ClaimIntakeRequest):
     retrieval_mode: RetrievalMode = RetrievalMode.REAL_SOURCE
 
 
+class NLISandboxRequest(WorkbenchModel):
+    evidence_passage: str = Field(min_length=1, max_length=MAX_CLAIM_CHARS)
+    claim: str = Field(min_length=1, max_length=MAX_CLAIM_CHARS)
+
+    @field_validator("evidence_passage", "claim")
+    @classmethod
+    def sandbox_text_must_contain_non_whitespace(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("sandbox text must contain at least one non-whitespace character")
+        return value
+
+
 class EvidenceAssessmentResponse(WorkbenchModel):
     passage_id: str
     readiness: str
@@ -126,6 +139,18 @@ class ClaimProcessResponse(WorkbenchModel):
     blocking_reasons: list[str]
 
 
+class NLISandboxResponse(WorkbenchModel):
+    evidence_passage: str
+    claim: str
+    relation: str | None
+    scores: dict[str, float]
+    model_identifier: str
+    model_version: str | None
+    status: str
+    error: str | None
+    warning: str
+
+
 class RetrieveRequest(ExperimentRequest):
     candidate: Literal["A", "B"] = "B"
     top_k: int = Field(default=3, ge=1, le=5)
@@ -159,6 +184,7 @@ def create_app(
     nli_adapter = configured_mdeberta_adapter(
         os.getenv("AIML24_M5_PROJECT"), os.getenv("AIML24_M5_CHECKPOINT")
     )
+    sandbox_adapter = nli_adapter or UnavailableNLIAdapter()
     real_manifest = os.getenv("AIML24_M3_E2_CORPUS")
     real_provider = M3E2RealSourceProvider(Path(real_manifest)) if real_manifest else None
     claim_coordinator = coordinator or SynchronousClaimCoordinator(
@@ -288,6 +314,31 @@ def create_app(
         acknowledgement = acknowledge_explicit_claim(request.statement)
         result = claim_coordinator.process(acknowledgement, request.retrieval_mode)
         return _claim_process_response(result)
+
+    @app.post("/api/v1/experiments/nli-sandbox", response_model=NLISandboxResponse)
+    def nli_sandbox(request: NLISandboxRequest) -> NLISandboxResponse:
+        """Run an optional model on user-provided text without admitting it as evidence."""
+
+        response = sandbox_adapter.infer(
+            NLIRequest(
+                original_claim=request.claim,
+                exact_evidence_passage=request.evidence_passage,
+            )
+        )
+        return NLISandboxResponse(
+            evidence_passage=request.evidence_passage,
+            claim=request.claim,
+            relation=response.relation.value if response.relation is not None else None,
+            scores={relation.value: score for relation, score in response.scores.items()},
+            model_identifier=response.model_identifier,
+            model_version=response.model_version,
+            status=response.status.value,
+            error=response.error,
+            warning=(
+                "User-provided evidence is unverified. This experimental NLI result is not a "
+                "factual verdict and does not create an admitted source."
+            ),
+        )
 
     @app.post("/api/experiments/retrieve")
     def retrieve_experiment(request: RetrieveRequest) -> dict[str, object]:

@@ -173,3 +173,18 @@ def test_claim_processing_exposes_test_only_admitted_passage_without_a_verdict()
     assert body["evidence_assessments"][0]["readiness"] == "eligible_for_further_evaluation"
     assert body["processing_status"] == "nli_unavailable"
     assert "verdict" not in body
+
+
+def test_nli_sandbox_preserves_manual_text_and_never_admits_it_as_evidence() -> None:
+    evidence = "The deadline is 31 March."
+    claim = "The deadline is not 31 March."
+    response = TestClient(create_app()).post(
+        "/api/v1/experiments/nli-sandbox",
+        json={"evidence_passage": evidence, "claim": claim},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["evidence_passage"] == evidence
+    assert body["claim"] == claim
+    assert body["status"] == "unavailable"
+    assert "unverified" in body["warning"].lower()
