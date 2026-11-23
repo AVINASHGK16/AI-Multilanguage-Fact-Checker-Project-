@@ -117,6 +117,7 @@ class NLIInvocationSummary:
     model_identifier: str
     model_version: str | None
     error: str | None
+    scores: dict[str, float]
 
 
 @dataclass(frozen=True)
@@ -127,6 +128,7 @@ class ProcessingResult:
     retrieval_mode: RetrievalMode
     processing_status: ProcessingStatus
     corpus_id: str | None
+    retrieved_passages: tuple[CandidatePassage, ...]
     evidence_assessments: tuple[EvidenceAssessment, ...]
     nli_invocations: tuple[NLIInvocationSummary, ...]
     blocking_reasons: tuple[str, ...]
@@ -254,6 +256,7 @@ class SynchronousClaimCoordinator:
             retrieval_mode=requested_mode,
             processing_status=status,
             corpus_id=batch.corpus_id,
+            retrieved_passages=batch.candidates,
             evidence_assessments=assessments,
             nli_invocations=invocations,
             blocking_reasons=reasons,
@@ -272,6 +275,7 @@ class SynchronousClaimCoordinator:
             retrieval_mode=requested_mode,
             processing_status=ProcessingStatus.PROVIDER_CONTRACT_ERROR,
             corpus_id=None,
+            retrieved_passages=(),
             evidence_assessments=(),
             nli_invocations=(),
             blocking_reasons=(reason,),
@@ -293,4 +297,5 @@ def _summary(passage_id: str, response: NLIResponse) -> NLIInvocationSummary:
         model_identifier=response.model_identifier,
         model_version=response.model_version,
         error=response.error,
+        scores={relation.value: score for relation, score in response.scores.items()},
     )

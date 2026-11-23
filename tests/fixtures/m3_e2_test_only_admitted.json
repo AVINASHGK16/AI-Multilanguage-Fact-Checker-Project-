@@ -1,0 +1,21 @@
+{
+  "corpus_id": "test-only-admitted-corpus",
+  "passages": [
+    {
+      "passage_id": "test-pib-001",
+      "excerpt": "The Ministry announced student assistance of ₹5000 for eligible applicants.",
+      "recorded_excerpt": "The Ministry announced student assistance of ₹5000 for eligible applicants.",
+      "url": "https://example.test/pib-001",
+      "publisher": "Test-only PIB fixture",
+      "language": "en",
+      "published_at": "2026-01-01T09:00:00+05:30",
+      "admission_status": "admitted",
+      "provenance_verified": true,
+      "review_decision": "approved",
+      "review_independence": "independent_reviewer",
+      "reviewer": "test-only-fixture",
+      "withdrawal_status": "active",
+      "superseded": false
+    }
+  ]
+}

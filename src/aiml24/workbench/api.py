@@ -6,7 +6,7 @@ import os
 from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException
@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from aiml24.claim_processing.intake import acknowledge_explicit_claim
 from aiml24.contracts.models import LanguageCode, RawInput
+from aiml24.evidence_evaluation.mdeberta_adapter import configured_mdeberta_adapter
 from aiml24.input_understanding.fasttext_adapter import (
     FastTextLanguageIdentifier,
     ModelArtifactError,
@@ -33,9 +34,11 @@ from aiml24.orchestration.synchronous import (
     ProcessingResult,
     ProcessingStatus,
     RetrievalMode,
+    RetrievalProvider,
     SynchronousClaimCoordinator,
 )
 from aiml24.retrieval.prototype import retrieve
+from aiml24.retrieval.real_source import M3E2RealSourceProvider
 
 MAX_INPUT_CHARS = 10_000
 MAX_CLAIM_CHARS = 5_000
@@ -96,6 +99,18 @@ class NLIInvocationResponse(WorkbenchModel):
     model_identifier: str
     model_version: str | None
     error: str | None
+    scores: dict[str, float]
+
+
+class RetrievedPassageResponse(WorkbenchModel):
+    passage_id: str
+    excerpt: str
+    source_url: str
+    publisher: str
+    language: str
+    published_at: datetime | None
+    retrieval_method: str
+    retrieval_score: float | None
 
 
 class ClaimProcessResponse(WorkbenchModel):
@@ -105,6 +120,7 @@ class ClaimProcessResponse(WorkbenchModel):
     retrieval_mode: RetrievalMode
     processing_status: ProcessingStatus
     corpus_id: str | None
+    retrieved_passages: list[RetrievedPassageResponse]
     evidence_assessments: list[EvidenceAssessmentResponse]
     nli_invocations: list[NLIInvocationResponse]
     blocking_reasons: list[str]
@@ -140,7 +156,14 @@ def create_app(
         allow_headers=["Content-Type"],
     )
     identifier = _identifier_for(configured_model_path)
-    claim_coordinator = coordinator or SynchronousClaimCoordinator()
+    nli_adapter = configured_mdeberta_adapter(
+        os.getenv("AIML24_M5_PROJECT"), os.getenv("AIML24_M5_CHECKPOINT")
+    )
+    real_manifest = os.getenv("AIML24_M3_E2_CORPUS")
+    real_provider = M3E2RealSourceProvider(Path(real_manifest)) if real_manifest else None
+    claim_coordinator = coordinator or SynchronousClaimCoordinator(
+        real_source_provider=cast(RetrievalProvider | None, real_provider), nli_adapter=nli_adapter
+    )
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
@@ -322,6 +345,19 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
         retrieval_mode=result.retrieval_mode,
         processing_status=result.processing_status,
         corpus_id=result.corpus_id,
+        retrieved_passages=[
+            RetrievedPassageResponse(
+                passage_id=item.passage_id,
+                excerpt=item.excerpt,
+                source_url=item.source.source_identifier,
+                publisher=item.source.publisher,
+                language=item.language.value,
+                published_at=item.source.published_at,
+                retrieval_method=item.retrieval_method,
+                retrieval_score=item.retrieval_score,
+            )
+            for item in result.retrieved_passages
+        ],
         evidence_assessments=[
             EvidenceAssessmentResponse(
                 passage_id=item.passage_id,
@@ -342,6 +378,7 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
                 model_identifier=item.model_identifier,
                 model_version=item.model_version,
                 error=item.error,
+                scores=item.scores,
             )
             for item in result.nli_invocations
         ],

@@ -2,6 +2,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from aiml24.orchestration.synchronous import SynchronousClaimCoordinator
+from aiml24.retrieval.real_source import M3E2RealSourceProvider
 from aiml24.workbench.api import create_app
 
 
@@ -146,7 +148,6 @@ def test_claim_processing_endpoint_marks_synthetic_results_excluded_and_validate
             "retrieval_mode": "synthetic_experiment",
         },
     )
-
     assert response.status_code == 200
     body = response.json()
     assert body["processing_status"] == "synthetic_experiment_complete"
@@ -157,3 +158,18 @@ def test_claim_processing_endpoint_marks_synthetic_results_excluded_and_validate
         client.post("/api/v1/claims/process", json={"statement": "ok", "unknown": True}).status_code
         == 422
     )
+
+
+def test_claim_processing_exposes_test_only_admitted_passage_without_a_verdict() -> None:
+    fixture = Path(__file__).parents[1] / "fixtures" / "m3_e2_test_only_admitted.json"
+    coordinator = SynchronousClaimCoordinator(real_source_provider=M3E2RealSourceProvider(fixture))
+    response = TestClient(create_app(coordinator=coordinator)).post(
+        "/api/v1/claims/process",
+        json={"statement": "student assistance", "retrieval_mode": "real_source"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["retrieved_passages"][0]["source_url"] == "https://example.test/pib-001"
+    assert body["evidence_assessments"][0]["readiness"] == "eligible_for_further_evaluation"
+    assert body["processing_status"] == "nli_unavailable"
+    assert "verdict" not in body
