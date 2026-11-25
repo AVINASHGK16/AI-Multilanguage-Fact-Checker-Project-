@@ -28,8 +28,13 @@ revision = "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c"
 tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
 base = AutoModelForSequenceClassification.from_pretrained(model_id, revision=revision)
 model = PeftModel.from_pretrained(base, "checkpoint").eval()
-tokens = tokenizer("The library opens at nine.", "The library opens at noon.",
-                   truncation=True, max_length=128, return_tensors="pt")
+tokens = tokenizer(
+    "The library opens at nine.",
+    "The library opens at noon.",
+    truncation=True,
+    max_length=128,
+    return_tensors="pt",
+)
 with torch.inference_mode():
     label = model(**tokens).logits.argmax(-1).item()
 print(base.config.id2label[label])
