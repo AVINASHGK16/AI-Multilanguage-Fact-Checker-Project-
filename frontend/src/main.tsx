@@ -36,15 +36,37 @@ function PageHeading({ eyebrow, title, children }: { eyebrow: string; title: str
 function Overview({ onNavigate }: { onNavigate: (value: "intake" | "analysis" | "evidence") => void }) { return <>
   <PageHeading eyebrow="DEVELOPMENT WORKBENCH" title="Multilingual evidence analysis, transparently experimental">Use the existing local experiments to inspect text handling and lexical retrieval. This workbench does not fact-check claims.</PageHeading>
   <section className="notice neutral"><b>Presentation scope</b><span>Results come only from the configured FastAPI backend. Scores, source records, and conclusions are never invented by this interface.</span></section>
-  <div className="capability-grid"><Capability title="Claim intake" status="Available" copy="Accept an explicit statement for later processing. Acknowledgements are not persisted." action={() => onNavigate("intake")} /><Capability title="Text analysis" status="Experimental" copy="Normalization, tokenization, script detection, and sentence-level language identification." action={() => onNavigate("analysis")} /><Capability title="Evidence explorer" status="Experimental" copy="Token-overlap and BM25 over the main branch's synthetic fixture corpus." action={() => onNavigate("evidence")} /></div>
+  <div className="capability-grid"><Capability title="Claim intake" status="Available" copy="Submit a statement and inspect its language analysis." action={() => onNavigate("intake")} /><Capability title="Text analysis" status="Experimental" copy="Normalization, tokenization, script detection, and sentence-level language identification." action={() => onNavigate("analysis")} /><Capability title="Evidence explorer" status="Experimental" copy="Token-overlap and BM25 over the main branch's synthetic fixture corpus." action={() => onNavigate("evidence")} /></div>
   <section className="card"><h2>Not implemented or not validated</h2><div className="pending"><span>Cross-lingual semantic retrieval</span><span>Evidence evaluation</span><span>Truth verification</span><span>Citation explanations</span></div><p className="muted">These capabilities are intentionally not implied by the available controls or results.</p></section>
 </>; }
 function Capability({ title, status, copy, action }: { title: string; status: string; copy: string; action: () => void }) { return <section className="card capability"><div className="split"><h2>{title}</h2><span className={status === "Available" ? "status ready" : "status"}>{status}</span></div><p>{copy}</p><button className="text-button" onClick={action}>Open workspace <span aria-hidden="true">→</span></button></section>; }
 
 function ClaimIntake() {
   const [statement, setStatement] = useState(""); const [result, setResult] = useState<Json | null>(null); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false); const request = useLatestRequest();
-  async function submit() { const { id, signal } = request.begin(); setLoading(true); setError(null); setResult(null); try { const answer = await postJson(`${API}/v1/claims`, { statement }, signal); if (!request.current(id)) return; if (!answer.response.ok) { setError(messageForApiFailure(answer.response, answer.body)); return; } setResult(answer.body); } catch (caught) { if (!request.current(id) || (caught instanceof DOMException && caught.name === "AbortError")) return; setError(messageForNetworkFailure(caught)); } finally { if (request.current(id)) setLoading(false); } }
-  return <><PageHeading eyebrow="EXPLICIT USER SUBMISSION" title="Claim intake">Submit a statement exactly as entered. Intake does not assess whether it is true, checkable, or ready for evidence retrieval.</PageHeading><section className="card form-card"><label htmlFor="claim-text">Statement <span className="required">Required</span></label><textarea id="claim-text" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} placeholder="Enter a Kannada, Hindi, English, or mixed-language statement." /><div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters · exact text is sent unchanged</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Submitting…" : "Submit statement"}</button></div></section><ApiState error={error} />{result && <section className="card success"><div className="split"><h2>Submission acknowledged</h2><span className="status ready">Accepted</span></div><dl className="details"><Detail label="Submission ID" value={result.submission_id} /><Detail label="Received (UTC)" value={result.received_at} /><Detail label="Status" value={result.status} /></dl><div className="quote"><small>Exact submitted statement</small><p>{String(result.raw_statement ?? "")}</p></div>{claimIsNonPersistent(result) && <section className="notice warning"><b>Not persisted</b><span>This acknowledgement is process-memory only. It does not create a durable queue, store a claim, or begin verification.</span></section>}<TechnicalDetails result={result} /></section>}</>;
+  const [analysis, setAnalysis] = useState<Json | null>(null);
+  async function submit() {
+    const { id, signal } = request.begin();
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    setAnalysis(null);
+    try {
+      const receipt = await postJson(`${API}/v1/claims`, { statement }, signal);
+      if (!request.current(id)) return;
+      if (!receipt.response.ok) throw new Error(messageForApiFailure(receipt.response, receipt.body));
+      setResult(receipt.body);
+      const spec = analysisRequest("fasttext", statement, "kn");
+      const answer = await postJson(`${API}/experiments/${spec.path}`, spec.body, signal);
+      if (!request.current(id)) return;
+      if (!answer.response.ok) throw new Error(messageForApiFailure(answer.response, answer.body));
+      setAnalysis(answer.body);
+    } catch (caught) {
+      if (request.current(id) && !signal.aborted) setError(messageForNetworkFailure(caught));
+    } finally {
+      if (request.current(id)) setLoading(false);
+    }
+  }
+  return <><PageHeading eyebrow="EXPLICIT USER SUBMISSION" title="Claim intake">Submit a statement to see its detected language and script details.</PageHeading><section className="card form-card"><label htmlFor="claim-text">Statement <span className="required">Required</span></label><textarea id="claim-text" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} placeholder="Enter a Kannada, Hindi, English, or mixed-language statement." /><div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters · exact text is sent unchanged</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing…" : "Submit and analyze"}</button></div></section><ApiState error={error} />{result && <section className="card success"><div className="split"><h2>Submission acknowledged</h2><span className="status ready">Accepted</span></div><dl className="details"><Detail label="Submission ID" value={result.submission_id} /><Detail label="Received (UTC)" value={result.received_at} /><Detail label="Status" value={result.status} /></dl><div className="quote"><small>Exact submitted statement</small><p>{String(result.raw_statement ?? "")}</p></div>{claimIsNonPersistent(result) && <section className="notice warning"><b>Not persisted</b><span>This acknowledgement is process-memory only. It does not create a durable queue, store a claim, or begin verification.</span></section>}<TechnicalDetails result={result} /></section>}{analysis && <AnalysisResult result={analysis} declaredLanguage={null} />}</>;
 }
 
 function Analysis() {
