@@ -48,3 +48,31 @@ def test_unavailable_is_explicit_and_bm25_independent() -> None:
         engine.search("  ", "bm25")
     with pytest.raises(ValueError):
         engine.search("apple", "bm25", 21)
+
+
+def test_candidate_pool_ties_and_unicode_metadata() -> None:
+    data = PassageIndex.build(
+        "ಕನ್ನಡ",
+        tuple(
+            Document(
+                str(i),
+                "ಬೆಂಗಳೂರು",
+                "synthetic://" + str(i),
+                "fixture",
+                str(i),
+                "kn",
+                None,
+                "synthetic",
+            )
+            for i in range(4)
+        ),
+    )
+    engine = HybridRetriever(data, SemanticIndex(data, Encoder()), candidate_pool=2)
+    result = engine.search("ಬೆಂಗಳೂರು", "hybrid", top_k=2)
+    assert result.query == "ಬೆಂಗಳೂರು"
+    assert len(result.hits) == 2
+    assert [hit.passage.passage_id for hit in result.hits] == sorted(
+        hit.passage.passage_id for hit in result.hits
+    )
+    assert all(hit.passage.document.language == "kn" for hit in result.hits)
+    assert all(hit.passage.text == "ಬೆಂಗಳೂರು" for hit in result.hits)
