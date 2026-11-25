@@ -2,12 +2,18 @@
 
 ## Status and scope
 
-This is the Phase F1 foundation. The approved architecture is a modular, multilingual,
+The current experimental architecture is a modular, multilingual,
 evidence-first fact-checking system. Initial language scope is Kannada (`kn`), Hindi (`hi`), and
 English (`en`). Tamil and Telugu are future candidates and have no implementation commitment.
 
-No model, translation service, retrieval engine, database, vector database, autonomous agent, or
-deployment is included in this phase.
+The local workbench includes lexical retrieval and an optional NLI adapter. It has no truth verdict,
+database, translation service, autonomous agent, or production deployment. Older F1 descriptions
+below document historical scope.
+
+The synchronous path is explicit claim intake → selected retrieval provider → M4 provenance,
+integrity and temporal assessment → NLI only for eligible passages. Synthetic evidence never
+qualifies as real evidence. PIB records require human admission and an intact local capture; lexical
+scores do not establish semantic relevance. The local mDeBERTa adapter does not download a model.
 
 ## Module boundaries
 

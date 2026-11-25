@@ -61,6 +61,7 @@ class SourceRecord:
     published_at: datetime | None
     timezone_ambiguous: bool = False
     potentially_outdated: bool = False
+    temporal_notice: str | None = None
 
 
 @dataclass(frozen=True)

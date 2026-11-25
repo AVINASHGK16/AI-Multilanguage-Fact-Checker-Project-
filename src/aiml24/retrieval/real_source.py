@@ -7,6 +7,7 @@ admission metadata before they are candidates for retrieval.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from dataclasses import dataclass
@@ -28,7 +29,8 @@ class M3E2RealSourceProvider:
     """Retrieve only records that satisfy the existing M3-E2 admission boundary."""
 
     manifest_path: Path
-    mode: RetrievalMode = RetrievalMode.REAL_SOURCE
+    mode = RetrievalMode.REAL_SOURCE
+    capture_root: Path | None = None
 
     def retrieve_candidates(self, original_claim: str) -> RetrievalBatch:
         if not self.manifest_path.is_file():
@@ -41,8 +43,15 @@ class M3E2RealSourceProvider:
             return RetrievalBatch(
                 self.mode, None, (), False, ("Configured M3-E2 corpus manifest cannot be read.",)
             )
-        records = payload.get("passages", [])
-        admitted = tuple(_candidate(record) for record in records if _admitted(record))
+        if not isinstance(payload, dict) or not isinstance(payload.get("passages"), list):
+            return RetrievalBatch(self.mode, None, (), False, ("Invalid corpus manifest.",))
+        records = payload["passages"]
+        root = self.capture_root or self.manifest_path.parent
+        admitted = tuple(
+            candidate
+            for record in records
+            if _admitted(record) and (candidate := _validated_candidate(record, root)) is not None
+        )
         if not admitted:
             return RetrievalBatch(
                 self.mode,
@@ -63,11 +72,33 @@ def _admitted(record: object) -> bool:
         and record.get("provenance_verified") is True
         and record.get("review_decision") == "approved"
         and record.get("review_independence") in {"independent_reviewer", "repository_maintainer"}
-        and isinstance(record.get("reviewer"), str)
-        and bool(record["reviewer"].strip())
-        and record.get("withdrawal_status") in {None, "active"}
+        and isinstance(record.get("reviewed_by"), str)
+        and bool(record["reviewed_by"].strip())
+        and isinstance(record.get("reviewed_at"), str)
+        and bool(record["reviewed_at"].strip())
+        and record.get("withdrawal_status") == "active_at_review"
+        and record.get("published_time_status") == "human_confirmed"
         and record.get("superseded") is not True
     )
+
+
+def _validated_candidate(record: dict[str, object], root: Path) -> CandidatePassage | None:
+    snapshot = record.get("snapshot_ref")
+    digest = record.get("content_sha256")
+    excerpt = record.get("excerpt")
+    if not all(isinstance(value, str) and value for value in (snapshot, digest, excerpt)):
+        return None
+    assert isinstance(snapshot, str) and isinstance(digest, str) and isinstance(excerpt, str)
+    path = (root / snapshot).resolve()
+    if not path.is_relative_to(root.resolve()) or not path.is_file():
+        return None
+    try:
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest or excerpt not in data.decode("utf-8"):
+            return None
+        return _candidate(record)
+    except (OSError, UnicodeError, KeyError, ValueError, TypeError):
+        return None
 
 
 def _candidate(record: dict[str, object]) -> CandidatePassage:
@@ -84,10 +115,17 @@ def _candidate(record: dict[str, object]) -> CandidatePassage:
             source_identifier=str(record["url"]),
             publisher=str(record["publisher"]),
             provenance_status=SourceProvenanceStatus.ADMITTED_VERIFIED,
-            recorded_excerpt=str(record.get("recorded_excerpt", excerpt)),
+            recorded_excerpt=excerpt,
             published_at=published_at,
             timezone_ambiguous=bool(record.get("timezone_ambiguous", False)),
-            potentially_outdated=bool(record.get("potentially_outdated", False)),
+            potentially_outdated=record.get("temporal_relevance_status")
+            == "historical_deadline_passed",
+            temporal_notice=(
+                "The application deadline in this release was superseded; "
+                "do not use it as current guidance."
+                if record.get("temporal_relevance_status") == "historical_deadline_passed"
+                else None
+            ),
         ),
         retrieval_method="BM25",
         retrieval_score=0.0,

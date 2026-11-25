@@ -13,8 +13,12 @@
       "provenance_verified": true,
       "review_decision": "approved",
       "review_independence": "independent_reviewer",
-      "reviewer": "test-only-fixture",
-      "withdrawal_status": "active",
+      "reviewed_by": "test-only-fixture",
+      "reviewed_at": "2026-01-01T00:00:00Z",
+      "published_time_status": "human_confirmed",
+      "snapshot_ref": "m3_e2_test_capture.txt",
+      "content_sha256": "1c85500e8c215cdb2cb84c51bb34ef5a9e8de681f99cba37d830167eae7f0d1c",
+      "withdrawal_status": "active_at_review",
       "superseded": false
     }
   ]

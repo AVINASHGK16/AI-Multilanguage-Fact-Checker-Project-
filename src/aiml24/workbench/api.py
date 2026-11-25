@@ -124,6 +124,7 @@ class RetrievedPassageResponse(WorkbenchModel):
     published_at: datetime | None
     retrieval_method: str
     retrieval_score: float | None
+    temporal_notice: str | None
 
 
 class ClaimProcessResponse(WorkbenchModel):
@@ -186,7 +187,12 @@ def create_app(
     )
     sandbox_adapter = nli_adapter or UnavailableNLIAdapter()
     real_manifest = os.getenv("AIML24_M3_E2_CORPUS")
-    real_provider = M3E2RealSourceProvider(Path(real_manifest)) if real_manifest else None
+    capture_root = os.getenv("AIML24_M3_E2_CAPTURE_ROOT")
+    real_provider = (
+        M3E2RealSourceProvider(Path(real_manifest), Path(capture_root) if capture_root else None)
+        if real_manifest
+        else None
+    )
     claim_coordinator = coordinator or SynchronousClaimCoordinator(
         real_source_provider=cast(RetrievalProvider | None, real_provider), nli_adapter=nli_adapter
     )
@@ -406,6 +412,7 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
                 published_at=item.source.published_at,
                 retrieval_method=item.retrieval_method,
                 retrieval_score=item.retrieval_score,
+                temporal_notice=item.source.temporal_notice,
             )
             for item in result.retrieved_passages
         ],
