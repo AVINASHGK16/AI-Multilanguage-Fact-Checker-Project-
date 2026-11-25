@@ -38,8 +38,10 @@ from aiml24.orchestration.synchronous import (
     RetrievalProvider,
     SynchronousClaimCoordinator,
 )
+from aiml24.retrieval.hybrid_provider import PIBHybridProvider
 from aiml24.retrieval.prototype import retrieve
 from aiml24.retrieval.real_source import M3E2RealSourceProvider
+from aiml24.retrieval.semantic import LocalE5Encoder
 
 MAX_INPUT_CHARS = 10_000
 MAX_CLAIM_CHARS = 5_000
@@ -125,6 +127,8 @@ class RetrievedPassageResponse(WorkbenchModel):
     retrieval_method: str
     retrieval_score: float | None
     temporal_notice: str | None
+    bm25_rank: int | None
+    semantic_rank: int | None
 
 
 class ClaimProcessResponse(WorkbenchModel):
@@ -188,13 +192,23 @@ def create_app(
     sandbox_adapter = nli_adapter or UnavailableNLIAdapter()
     real_manifest = os.getenv("AIML24_M3_E2_CORPUS")
     capture_root = os.getenv("AIML24_M3_E2_CAPTURE_ROOT")
-    real_provider = (
-        M3E2RealSourceProvider(Path(real_manifest), Path(capture_root) if capture_root else None)
+    real_provider: RetrievalProvider | None = (
+        cast(
+            RetrievalProvider,
+            M3E2RealSourceProvider(
+                Path(real_manifest), Path(capture_root) if capture_root else None
+            ),
+        )
         if real_manifest
         else None
     )
+    e5_path = os.getenv("AIML24_E5_MODEL")
+    if real_manifest and capture_root and e5_path:
+        real_provider = PIBHybridProvider(
+            Path(real_manifest), Path(capture_root), LocalE5Encoder(Path(e5_path))
+        )
     claim_coordinator = coordinator or SynchronousClaimCoordinator(
-        real_source_provider=cast(RetrievalProvider | None, real_provider), nli_adapter=nli_adapter
+        real_source_provider=real_provider, nli_adapter=nli_adapter
     )
 
     @app.get("/api/health")
@@ -413,6 +427,8 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
                 retrieval_method=item.retrieval_method,
                 retrieval_score=item.retrieval_score,
                 temporal_notice=item.source.temporal_notice,
+                bm25_rank=item.bm25_rank,
+                semantic_rank=item.semantic_rank,
             )
             for item in result.retrieved_passages
         ],
