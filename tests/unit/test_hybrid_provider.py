@@ -85,3 +85,16 @@ def test_pending_corpus_and_unavailable_nli(tmp_path: Path) -> None:
     )
     assert result.processing_status == "nli_unavailable"
     assert result.nli_invocations[0].relation is None
+
+
+def test_duplicate_admitted_ids_fail_closed(tmp_path: Path) -> None:
+    import json
+
+    fixtures = Path(__file__).parents[1] / "fixtures"
+    payload = json.loads((fixtures / "m3_e2_test_only_admitted.json").read_text(encoding="utf-8"))
+    payload["passages"].append(dict(payload["passages"][0]))
+    manifest = tmp_path / "duplicate.json"
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+    batch = PIBHybridProvider(manifest, fixtures, Encoder()).retrieve_candidates("student")
+    assert not batch.corpus_ready
+    assert "duplicate" in batch.blocking_reasons[0]

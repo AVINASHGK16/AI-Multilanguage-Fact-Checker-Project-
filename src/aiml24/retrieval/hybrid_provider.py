@@ -30,6 +30,8 @@ class PIBHybridProvider:
         try:
             payload = json.loads(self.manifest.read_text(encoding="utf-8"))
             records = payload["passages"]
+            if not isinstance(payload, dict) or not isinstance(records, list):
+                raise ValueError("Invalid manifest")
             candidates = [
                 candidate
                 for row in records
@@ -41,6 +43,8 @@ class PIBHybridProvider:
                 self.mode, None, (), False, ("PIB corpus unavailable or invalid.",)
             )
         corpus_id = payload.get("corpus_id")
+        if not isinstance(corpus_id, str) or not corpus_id.strip():
+            return RetrievalBatch(self.mode, None, (), False, ("PIB corpus ID is missing.",))
         if not candidates:
             return RetrievalBatch(
                 self.mode, corpus_id, (), False, ("No admitted, intact PIB records are available.",)
@@ -58,7 +62,12 @@ class PIBHybridProvider:
             )
             for c in candidates
         )
-        index = PassageIndex.build(corpus_id, docs)
+        try:
+            index = PassageIndex.build(corpus_id, docs)
+        except ValueError:
+            return RetrievalBatch(
+                self.mode, corpus_id, (), False, ("PIB corpus contains duplicate passage IDs.",)
+            )
         if len(index.passages) != len(candidates) or any(
             p.text != p.document.text for p in index.passages
         ):
