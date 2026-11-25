@@ -1,0 +1,8 @@
+{
+  "corpus_id": "rag1-synthetic-test-only",
+  "documents": [
+    {"document_id":"kn-1","text":"ಕರ್ನಾಟಕ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ₹12,000 ಯೋಜನೆ.\n\nಬೆಂಗಳೂರು Metro 2026.","source_identifier":"synthetic://kn-1","publisher":"Synthetic fixture","title":"Kannada","language":"kn","published_at":null,"admission_status":"synthetic"},
+    {"document_id":"hi-1","text":"दिल्ली छात्रों की योजना 2026।\n\nमुंबई योजना 2025।","source_identifier":"synthetic://hi-1","publisher":"Synthetic fixture","title":"Hindi","language":"hi","published_at":null,"admission_status":"synthetic"},
+    {"document_id":"en-1","text":"Students receive ₹12,000 in 2026.\n\nA different city reported rainfall. Café.","source_identifier":"synthetic://en-1","publisher":"Synthetic fixture","title":"English","language":"en","published_at":null,"admission_status":"synthetic"}
+  ]
+}
