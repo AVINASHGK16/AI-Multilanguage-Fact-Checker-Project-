@@ -62,3 +62,18 @@ def test_synthetic_passage_cannot_be_eligible() -> None:
         1.0,
     )
     assert assess_evidence("students", candidate).readiness == "excluded"
+
+
+def test_ranking_metadata_and_tie_breaking() -> None:
+    docs = (doc("a", "scheme scheme 2026", "en"), doc("b", "scheme 2025", "en"))
+    index = PassageIndex.build("fixture", docs)
+    hits = index.search("scheme")
+    assert hits[0].passage.document.document_id == "a"
+    assert hits[0].score > hits[1].score > 0
+    assert hits[0].method == "BM25"
+    assert hits[0].passage.document.publisher == "Synthetic test"
+    assert hits[0].passage.document.source_identifier == "synthetic://a"
+    tied = PassageIndex.build("fixture", (doc("a", "scheme", "en"), doc("b", "scheme", "en")))
+    assert [hit.passage.passage_id for hit in tied.search("scheme")] == sorted(
+        hit.passage.passage_id for hit in tied.search("scheme")
+    )
