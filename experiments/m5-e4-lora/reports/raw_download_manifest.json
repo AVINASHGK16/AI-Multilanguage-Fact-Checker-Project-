@@ -1,0 +1,31 @@
+{
+  "repository": "Divyanshu/indicxnli",
+  "revision": "8c37a70712aa1cabb03f6d1082ec374f4d6c23bb",
+  "source": "Hugging Face author dataset",
+  "files": {
+    "forward/train/xnli_kn.json": {
+      "sha256": "daf0363b7f6f7e35869a87182c865d68e2840885a705c47126cc01d9e18b21b0",
+      "bytes": 232528973,
+      "upstream_lfs_sha256": "daf0363b7f6f7e35869a87182c865d68e2840885a705c47126cc01d9e18b21b0",
+      "upstream_file_url": "https://huggingface.co/datasets/Divyanshu/indicxnli/resolve/8c37a70712aa1cabb03f6d1082ec374f4d6c23bb/forward/train/xnli_kn.json"
+    },
+    "forward/train/xnli_hi.json": {
+      "sha256": "ae4d2d59c807a70e699fbc51ad2cc5bf5b1030c0cdfd443c3fa44c1b446a4b3c",
+      "bytes": 219214334,
+      "upstream_lfs_sha256": "ae4d2d59c807a70e699fbc51ad2cc5bf5b1030c0cdfd443c3fa44c1b446a4b3c",
+      "upstream_file_url": "https://huggingface.co/datasets/Divyanshu/indicxnli/resolve/8c37a70712aa1cabb03f6d1082ec374f4d6c23bb/forward/train/xnli_hi.json"
+    },
+    "forward/dev/xnli_kn.json": {
+      "sha256": "d36cfcef9e5154fc95b419e3a5dce61733cdebc09699cd8c78058e011b121fe6",
+      "bytes": 1416625,
+      "upstream_lfs_sha256": "d36cfcef9e5154fc95b419e3a5dce61733cdebc09699cd8c78058e011b121fe6",
+      "upstream_file_url": "https://huggingface.co/datasets/Divyanshu/indicxnli/resolve/8c37a70712aa1cabb03f6d1082ec374f4d6c23bb/forward/dev/xnli_kn.json"
+    },
+    "forward/dev/xnli_hi.json": {
+      "sha256": "7b0c52e0d0f42625b8128aed61a1bc61929558e78be4bc92b892adfac9726f1b",
+      "bytes": 1320152,
+      "upstream_lfs_sha256": "7b0c52e0d0f42625b8128aed61a1bc61929558e78be4bc92b892adfac9726f1b",
+      "upstream_file_url": "https://huggingface.co/datasets/Divyanshu/indicxnli/resolve/8c37a70712aa1cabb03f6d1082ec374f4d6c23bb/forward/dev/xnli_hi.json"
+    }
+  }
+}

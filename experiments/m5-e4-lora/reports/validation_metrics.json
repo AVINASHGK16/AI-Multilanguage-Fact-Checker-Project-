@@ -1,0 +1,77 @@
+{
+  "split": "validation",
+  "n": 600,
+  "selected_checkpoint_step": 2500,
+  "selected": {
+    "eval_loss": 0.6106031537055969,
+    "eval_accuracy_kn": 0.7566666666666667,
+    "eval_accuracy_hi": 0.77,
+    "eval_min_language_accuracy": 0.7566666666666667,
+    "eval_accuracy": 0.7633333333333333,
+    "eval_macro_f1": 0.7639387554382618,
+    "eval_neutral_recall": 0.73,
+    "eval_runtime": 9.3693,
+    "eval_samples_per_second": 64.039,
+    "eval_steps_per_second": 32.019,
+    "epoch": 0.5,
+    "step": 2500
+  },
+  "history": [
+    {
+      "eval_loss": 0.6088961362838745,
+      "eval_accuracy_kn": 0.75,
+      "eval_accuracy_hi": 0.75,
+      "eval_min_language_accuracy": 0.75,
+      "eval_accuracy": 0.75,
+      "eval_macro_f1": 0.7502064460197294,
+      "eval_neutral_recall": 0.69,
+      "eval_runtime": 9.9374,
+      "eval_samples_per_second": 60.378,
+      "eval_steps_per_second": 30.189,
+      "epoch": 0.25,
+      "step": 1250
+    },
+    {
+      "eval_loss": 0.6106031537055969,
+      "eval_accuracy_kn": 0.7566666666666667,
+      "eval_accuracy_hi": 0.77,
+      "eval_min_language_accuracy": 0.7566666666666667,
+      "eval_accuracy": 0.7633333333333333,
+      "eval_macro_f1": 0.7639387554382618,
+      "eval_neutral_recall": 0.73,
+      "eval_runtime": 9.3693,
+      "eval_samples_per_second": 64.039,
+      "eval_steps_per_second": 32.019,
+      "epoch": 0.5,
+      "step": 2500
+    },
+    {
+      "eval_loss": 0.5810256600379944,
+      "eval_accuracy_kn": 0.7466666666666667,
+      "eval_accuracy_hi": 0.7633333333333333,
+      "eval_min_language_accuracy": 0.7466666666666667,
+      "eval_accuracy": 0.755,
+      "eval_macro_f1": 0.755562651478682,
+      "eval_neutral_recall": 0.72,
+      "eval_runtime": 8.0404,
+      "eval_samples_per_second": 74.623,
+      "eval_steps_per_second": 37.311,
+      "epoch": 0.75,
+      "step": 3750
+    },
+    {
+      "eval_loss": 0.583378791809082,
+      "eval_accuracy_kn": 0.7433333333333333,
+      "eval_accuracy_hi": 0.77,
+      "eval_min_language_accuracy": 0.7433333333333333,
+      "eval_accuracy": 0.7566666666666667,
+      "eval_macro_f1": 0.7575399182566916,
+      "eval_neutral_recall": 0.725,
+      "eval_runtime": 9.7231,
+      "eval_samples_per_second": 61.708,
+      "eval_steps_per_second": 30.854,
+      "epoch": 1.0,
+      "step": 5000
+    }
+  ]
+}

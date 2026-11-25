@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "adapter_sha256": "045a2b31c492c61974ff17bd5a899c53bf9ad9db84d20d32fede5fd7ccbd346e",
+  "optimizer_updates": 2,
+  "nonzero_lora_B_matrices": 24,
+  "validation_probe_after_reload": [
+    {
+      "id": "indicxnli-forward-train-kn-198",
+      "language": "kn",
+      "logits": [
+        -2.826171875,
+        -2.681640625,
+        5.203125
+      ]
+    },
+    {
+      "id": "indicxnli-forward-train-hi-198",
+      "language": "hi",
+      "logits": [
+        -2.810546875,
+        -2.900390625,
+        5.4140625
+      ]
+    }
+  ],
+  "max_absolute_logit_difference": 0.0,
+  "logit_tolerance": {
+    "rtol": 0.002,
+    "atol": 0.01
+  }
+}

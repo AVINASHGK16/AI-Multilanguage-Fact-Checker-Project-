@@ -1,0 +1,13 @@
+# Install a CUDA-enabled PyTorch build FIRST using the official PyTorch selector.
+# Versions below match the previously recovered Transformers environment where possible.
+transformers==4.51.3
+huggingface-hub==0.31.4
+peft==0.15.2
+accelerate==1.6.0
+datasets==3.5.0
+safetensors==0.5.3
+sentencepiece==0.2.0
+tokenizers==0.21.1
+scikit-learn>=1.5,<2.0
+numpy>=1.26,<3.0
+pytest>=8.0,<10.0

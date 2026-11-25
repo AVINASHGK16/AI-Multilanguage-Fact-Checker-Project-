@@ -1,0 +1,30 @@
+{
+  "experiment_id": "M5-E4-LoRA-20k-per-language",
+  "base_model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "base_revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "dataset_repo": "Divyanshu/indicxnli",
+  "dataset_revision": "8c37a70712aa1cabb03f6d1082ec374f4d6c23bb",
+  "frozen_m5_e2_sha256": "f187046e4305515bb3f5f471998f3c6df3e0d220162b973613cdbbf34326a070",
+  "label2id": {
+    "entailment": 0,
+    "neutral": 1,
+    "contradiction": 2
+  },
+  "languages": [
+    "kn",
+    "hi"
+  ],
+  "seed": 42,
+  "train_examples_per_language": 20000,
+  "validation_examples_per_language": 300,
+  "max_length": 128,
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.05,
+  "learning_rate": 0.0001,
+  "epochs": 1,
+  "batch_size": 8,
+  "eval_batch_size": 2,
+  "grad_accumulation": 1,
+  "weight_decay": 0.01
+}

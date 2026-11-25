@@ -1,0 +1,59 @@
+{
+  "status": "smoke_optimizer_steps_completed",
+  "model_base": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "model_revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "dataset_revision": "8c37a70712aa1cabb03f6d1082ec374f4d6c23bb",
+  "dataset_manifest_sha256": "a4db50d3b3af286d86514f6f75b3fbb8ceed7e283acfcc3f3018e7bb203ee151",
+  "base_checkpoint_verified": true,
+  "trained_is_lora": true,
+  "trained_steps": 2,
+  "selected_checkpoint": null,
+  "best_metric": null,
+  "optimizer_updates_this_invocation": 2,
+  "amp_skipped_step_numbers": [],
+  "fp16_initial_loss_scale": 256.0,
+  "fp16_final_loss_scale": 256.0,
+  "training_records_seen_this_invocation": 16,
+  "trainable_parameters": 887811,
+  "hardware": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "peak_gpu_reserved_gb": 0.705078125,
+  "torch_version": "2.11.0+cu128",
+  "python": "3.12.10",
+  "utc": "2026-11-24T15:23:41.255183+00:00",
+  "train_metrics": {
+    "train_runtime": 1.4414,
+    "train_samples_per_second": 11.1,
+    "train_steps_per_second": 1.388,
+    "train_loss": 2.1159591674804688,
+    "epoch": 1.0
+  },
+  "unresolved_source_family_alignment": true,
+  "adapter_file_sha256": {
+    "adapter_model.safetensors": "045a2b31c492c61974ff17bd5a899c53bf9ad9db84d20d32fede5fd7ccbd346e"
+  },
+  "smoke_train_language_counts": {
+    "kn": 8,
+    "hi": 8
+  },
+  "probe_max_length": 128,
+  "validation_probe_before_reload": [
+    {
+      "id": "indicxnli-forward-train-kn-198",
+      "language": "kn",
+      "logits": [
+        -2.826171875,
+        -2.681640625,
+        5.203125
+      ]
+    },
+    {
+      "id": "indicxnli-forward-train-hi-198",
+      "language": "hi",
+      "logits": [
+        -2.810546875,
+        -2.900390625,
+        5.4140625
+      ]
+    }
+  ]
+}

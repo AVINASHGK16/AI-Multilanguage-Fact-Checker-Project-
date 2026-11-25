@@ -1,0 +1,76 @@
+{
+  "status": "pilot_prepared_with_unresolved_family_alignment",
+  "warning": "Training/dev cross-language family mapping uses row-position proxy, NOT verified original source IDs. Frozen M5-E2 source-family independence cannot be proven. No publication-grade independence claim.",
+  "created_utc": "2026-11-24T15:23:24.755546+00:00",
+  "dataset_repository": "Divyanshu/indicxnli",
+  "dataset_revision": "8c37a70712aa1cabb03f6d1082ec374f4d6c23bb",
+  "source_training_rows_per_language": 392702,
+  "source_development_rows_per_language": 2490,
+  "published_dev_used_for_training_or_validation": false,
+  "validation_derived_from_disjoint_training_row_positions": true,
+  "premise_grouping": {
+    "duplicate_training_positions_replaced_with_same_label": 3,
+    "method": "Exclude both translations of any source row if either normalized premise is held out.",
+    "source_positions_excluded_for_frozen_premises": 0,
+    "additional_source_positions_sharing_validation_premises": 633,
+    "unique_normalized_premise_overlap_counts": {
+      "train_validation": 0,
+      "train_frozen": 0,
+      "validation_frozen": 0
+    },
+    "unique_normalized_pair_overlap_counts": {
+      "train_validation": 0,
+      "train_frozen": 0,
+      "validation_frozen": 0
+    }
+  },
+  "raw_file_sha256": {
+    "train_kn": "daf0363b7f6f7e35869a87182c865d68e2840885a705c47126cc01d9e18b21b0",
+    "train_hi": "ae4d2d59c807a70e699fbc51ad2cc5bf5b1030c0cdfd443c3fa44c1b446a4b3c",
+    "dev_kn": "d36cfcef9e5154fc95b419e3a5dce61733cdebc09699cd8c78058e011b121fe6",
+    "dev_hi": "7b0c52e0d0f42625b8128aed61a1bc61929558e78be4bc92b892adfac9726f1b"
+  },
+  "frozen_m5_e2": {
+    "path": "frozen\\m5_e2_frozen_xnli_indicxnli.jsonl",
+    "sha256": "f187046e4305515bb3f5f471998f3c6df3e0d220162b973613cdbbf34326a070",
+    "record_count": 900,
+    "normalized_pair_overlap_count": 0,
+    "original_family_alignment_verified": false
+  },
+  "splits": {
+    "train": {
+      "path": "train.jsonl",
+      "sha256": "1d48ff0d5a8f13fbbbb05cbfbace6fb477b108c6823a0278103a12e55f6acb72",
+      "rows": 40000,
+      "per_language": {
+        "kn": 20000,
+        "hi": 20000
+      },
+      "per_label": {
+        "2": 13332,
+        "0": 13334,
+        "1": 13334
+      }
+    },
+    "validation": {
+      "path": "validation.jsonl",
+      "sha256": "46ac69e342fb69640f79352e9821c7ca0413595e140163102a2bd405752f2747",
+      "rows": 600,
+      "per_language": {
+        "kn": 300,
+        "hi": 300
+      },
+      "per_label": {
+        "2": 200,
+        "0": 200,
+        "1": 200
+      }
+    }
+  },
+  "pilot_only": true,
+  "labels": {
+    "entailment": 0,
+    "neutral": 1,
+    "contradiction": 2
+  }
+}

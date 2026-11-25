@@ -1,0 +1,212 @@
+{
+  "utc": "2026-11-24T15:35:31.905204+00:00",
+  "model_type": "lora_adapter",
+  "frozen_test_sha256": "f187046e4305515bb3f5f471998f3c6df3e0d220162b973613cdbbf34326a070",
+  "model_revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "max_length": 128,
+  "batch_size": 2,
+  "hardware": "cuda",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "total_inference_seconds": 10.69210899999598,
+  "by_claim_language": {
+    "en": {
+      "n": 300,
+      "accuracy": 0.8733333333333333,
+      "macro_f1": 0.8735220965880247,
+      "neutral_recall": 0.85,
+      "confusion_matrix_rows_gold_columns_prediction": [
+        [
+          85,
+          13,
+          2
+        ],
+        [
+          6,
+          85,
+          9
+        ],
+        [
+          2,
+          6,
+          92
+        ]
+      ],
+      "labels_order": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "per_class": {
+        "entailment": {
+          "precision": 0.9139784946236559,
+          "recall": 0.85,
+          "f1": 0.8808290155440415,
+          "support": 100
+        },
+        "neutral": {
+          "precision": 0.8173076923076923,
+          "recall": 0.85,
+          "f1": 0.8333333333333334,
+          "support": 100
+        },
+        "contradiction": {
+          "precision": 0.8932038834951457,
+          "recall": 0.92,
+          "f1": 0.9064039408866995,
+          "support": 100
+        }
+      }
+    },
+    "hi": {
+      "n": 300,
+      "accuracy": 0.7866666666666666,
+      "macro_f1": 0.7868350168350169,
+      "neutral_recall": 0.85,
+      "confusion_matrix_rows_gold_columns_prediction": [
+        [
+          70,
+          20,
+          10
+        ],
+        [
+          6,
+          85,
+          9
+        ],
+        [
+          4,
+          15,
+          81
+        ]
+      ],
+      "labels_order": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "per_class": {
+        "entailment": {
+          "precision": 0.875,
+          "recall": 0.7,
+          "f1": 0.7777777777777778,
+          "support": 100
+        },
+        "neutral": {
+          "precision": 0.7083333333333334,
+          "recall": 0.85,
+          "f1": 0.7727272727272727,
+          "support": 100
+        },
+        "contradiction": {
+          "precision": 0.81,
+          "recall": 0.81,
+          "f1": 0.81,
+          "support": 100
+        }
+      }
+    },
+    "kn": {
+      "n": 300,
+      "accuracy": 0.7833333333333333,
+      "macro_f1": 0.7834641701730604,
+      "neutral_recall": 0.84,
+      "confusion_matrix_rows_gold_columns_prediction": [
+        [
+          71,
+          18,
+          11
+        ],
+        [
+          10,
+          84,
+          6
+        ],
+        [
+          4,
+          16,
+          80
+        ]
+      ],
+      "labels_order": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "per_class": {
+        "entailment": {
+          "precision": 0.8352941176470589,
+          "recall": 0.71,
+          "f1": 0.7675675675675676,
+          "support": 100
+        },
+        "neutral": {
+          "precision": 0.711864406779661,
+          "recall": 0.84,
+          "f1": 0.7706422018348624,
+          "support": 100
+        },
+        "contradiction": {
+          "precision": 0.8247422680412371,
+          "recall": 0.8,
+          "f1": 0.8121827411167513,
+          "support": 100
+        }
+      }
+    }
+  },
+  "descriptive_aggregate_not_900_independent_samples": {
+    "n": 900,
+    "accuracy": 0.8144444444444444,
+    "macro_f1": 0.8148821447314062,
+    "neutral_recall": 0.8466666666666667,
+    "confusion_matrix_rows_gold_columns_prediction": [
+      [
+        226,
+        51,
+        23
+      ],
+      [
+        22,
+        254,
+        24
+      ],
+      [
+        10,
+        37,
+        253
+      ]
+    ],
+    "labels_order": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "per_class": {
+      "entailment": {
+        "precision": 0.875968992248062,
+        "recall": 0.7533333333333333,
+        "f1": 0.8100358422939068,
+        "support": 300
+      },
+      "neutral": {
+        "precision": 0.7426900584795322,
+        "recall": 0.8466666666666667,
+        "f1": 0.7912772585669782,
+        "support": 300
+      },
+      "contradiction": {
+        "precision": 0.8433333333333334,
+        "recall": 0.8433333333333334,
+        "f1": 0.8433333333333334,
+        "support": 300
+      }
+    }
+  },
+  "limitations": [
+    "Translated data and unknown original family alignment; not 900 independent observations.",
+    "Baseline may have seen related MNLI/XNLI examples upstream.",
+    "NLI relation is not a real-world factual truth verdict.",
+    "Do not select training hyperparameters based on these test results."
+  ]
+}

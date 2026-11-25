@@ -1,0 +1,34 @@
+{
+  "status": "fine_tuning_pilot_completed_unverified_test",
+  "model_base": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "model_revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "dataset_revision": "8c37a70712aa1cabb03f6d1082ec374f4d6c23bb",
+  "dataset_manifest_sha256": "a4db50d3b3af286d86514f6f75b3fbb8ceed7e283acfcc3f3018e7bb203ee151",
+  "base_checkpoint_verified": true,
+  "trained_is_lora": true,
+  "trained_steps": 5000,
+  "selected_checkpoint": "results\\lora_pilot\\trainer\\checkpoint-2500",
+  "best_metric": 0.7566666666666667,
+  "optimizer_updates_this_invocation": 5000,
+  "amp_skipped_step_numbers": [],
+  "fp16_initial_loss_scale": 256.0,
+  "fp16_final_loss_scale": 1024.0,
+  "training_records_seen_this_invocation": 40000,
+  "trainable_parameters": 887811,
+  "hardware": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "peak_gpu_reserved_gb": 0.716796875,
+  "torch_version": "2.11.0+cu128",
+  "python": "3.12.10",
+  "utc": "2026-11-24T15:35:09.258058+00:00",
+  "train_metrics": {
+    "train_runtime": 664.0141,
+    "train_samples_per_second": 60.24,
+    "train_steps_per_second": 7.53,
+    "train_loss": 0.5837794486045838,
+    "epoch": 1.0
+  },
+  "unresolved_source_family_alignment": true,
+  "adapter_file_sha256": {
+    "adapter_model.safetensors": "d8dc671c4674adfc760ab184934d463e889f3f9e344c0ef03a867388a806aa8b"
+  }
+}
