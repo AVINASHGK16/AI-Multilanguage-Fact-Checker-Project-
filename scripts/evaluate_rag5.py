@@ -20,6 +20,8 @@ metrics = defaultdict(list)
 for case in cases:
     for method in ("bm25", "semantic", "hybrid"):
         result = engine.search(case["query"], method, top_k=10)
+        if result.status != "completed":
+            raise RuntimeError(f"{method} retrieval failed: {result.error}")
         ids = [hit.passage.passage_id for hit in result.hits]
         relevant = set(case["relevant"])
         ranks = [i + 1 for i, value in enumerate(ids) if value in relevant]
