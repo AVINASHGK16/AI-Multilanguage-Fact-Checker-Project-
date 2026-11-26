@@ -74,6 +74,8 @@ class CandidatePassage:
     retrieval_method: str
     retrieval_score: float | None
     language: LanguageCode = LanguageCode.UNKNOWN
+    bm25_rank: int | None = None
+    semantic_rank: int | None = None
 
 
 @dataclass(frozen=True)

@@ -38,6 +38,7 @@ class ProcessingStatus(StrEnum):
     EVIDENCE_NOT_ELIGIBLE = "evidence_not_eligible"
     NLI_UNAVAILABLE = "nli_unavailable"
     NLI_COMPLETED_NO_VERDICT = "nli_completed_no_verdict"
+    RETRIEVAL_UNAVAILABLE = "retrieval_unavailable"
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,7 @@ class RetrievalBatch:
     candidates: tuple[CandidatePassage, ...]
     corpus_ready: bool
     blocking_reasons: tuple[str, ...] = ()
+    retrieval_unavailable: bool = False
 
 
 class RetrievalProvider(Protocol):
@@ -172,7 +174,9 @@ class SynchronousClaimCoordinator:
                 acknowledgement,
                 batch,
                 mode,
-                ProcessingStatus.CORPUS_NOT_READY,
+                ProcessingStatus.RETRIEVAL_UNAVAILABLE
+                if batch.retrieval_unavailable
+                else ProcessingStatus.CORPUS_NOT_READY,
                 (),
                 batch.blocking_reasons,
             )
