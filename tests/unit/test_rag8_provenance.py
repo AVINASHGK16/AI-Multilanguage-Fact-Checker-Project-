@@ -64,8 +64,15 @@ def test_tampering_or_missing_lineage_fails_closed(tmp_path: Path) -> None:
     assert assess_evidence("claim", item).provenance_verification == "verified"
     corruptions = (
         replace(item, excerpt="altered"),
+        replace(
+            item,
+            excerpt="altered",
+            excerpt_sha256=hashlib.sha256(b"altered").hexdigest(),
+            source=replace(item.source, recorded_excerpt="altered"),
+        ),
         replace(item, start_char=1),
         replace(item, excerpt_sha256="invalid"),
+        replace(item, parent_passage_id="wrong-parent"),
         replace(item, source=replace(item.source, document_id="wrong")),
         replace(item, source=replace(item.source, capture_sha256=None)),
         replace(item, source=replace(item.source, manifest_path=None)),
@@ -89,6 +96,17 @@ def test_pending_and_outdated_remain_blocked(tmp_path: Path) -> None:
     check = assess_evidence("claim", item)
     assert check.provenance_verification == "verified"
     assert check.readiness == "needs_review"
+
+
+def test_malformed_admission_state_fails_closed(tmp_path: Path) -> None:
+    manifest, _ = source(tmp_path)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["passages"][0]["review_independence"] = []
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    batch = M3E2RealSourceProvider(manifest).retrieve_candidates("student")
+    assert not batch.corpus_ready
+    assert batch.candidates == ()
+    assert "Invalid corpus manifest" in batch.blocking_reasons[0]
 
 
 def test_tampered_window_never_reaches_nli(tmp_path: Path) -> None:

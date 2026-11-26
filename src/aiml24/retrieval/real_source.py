@@ -47,11 +47,17 @@ class M3E2RealSourceProvider:
             return RetrievalBatch(self.mode, None, (), False, ("Invalid corpus manifest.",))
         records = payload["passages"]
         root = self.capture_root or self.manifest_path.parent
-        admitted = tuple(
-            replace(candidate, source=replace(candidate.source, manifest_path=self.manifest_path))
-            for record in records
-            if _admitted(record) and (candidate := _validated_candidate(record, root)) is not None
-        )
+        try:
+            admitted = tuple(
+                replace(
+                    candidate, source=replace(candidate.source, manifest_path=self.manifest_path)
+                )
+                for record in records
+                if _admitted(record)
+                and (candidate := _validated_candidate(record, root)) is not None
+            )
+        except (TypeError, ValueError):
+            return RetrievalBatch(self.mode, None, (), False, ("Invalid corpus manifest.",))
         if not admitted:
             return RetrievalBatch(
                 self.mode,

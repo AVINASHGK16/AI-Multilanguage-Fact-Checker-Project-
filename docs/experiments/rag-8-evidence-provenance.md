@@ -24,6 +24,9 @@ publisher authority or factual truth. Human admission and publisher verification
 Manifest and capture files are local and mutable; re-verification is point-in-time and is not a
 cryptographic signature or a guarantee against changes after the check. Synthetic and legacy
 providers without complete manifest-backed lineage cannot become eligible for real-source NLI.
+The configured manifest is a trust boundary: these checks cannot independently authenticate a
+human reviewer or detect an intentionally forged admission record in a different manifest.
+Malformed admission metadata fails closed with an explicit corpus-unavailable result.
 
 ## Local validation
 
@@ -44,3 +47,5 @@ Ruff formatting and lint and mypy passed; pytest passed 119 tests with the real 
 (one existing Starlette deprecation warning). Frontend tests passed 24, TypeScript checks and the
 production build passed. The real PIB smoke used FastAPI TestClient with actual E5 and mDeBERTa;
 the frontend provenance component was verified by automated rendering tests, not a browser run.
+The follow-up review added malformed-manifest and forged-excerpt regression cases; its full suite
+passed 120 tests, with the same existing warning.
