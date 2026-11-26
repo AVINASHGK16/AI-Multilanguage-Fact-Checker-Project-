@@ -71,15 +71,25 @@ def _admitted(record: object) -> bool:
         record.get("admission_status") == "admitted"
         and record.get("provenance_verified") is True
         and record.get("review_decision") == "approved"
+        and record.get("reuse_review_status")
+        in {"approved_for_attributed_retrieval", "approved_for_attributed_historical_retrieval"}
         and record.get("review_independence") in {"independent_reviewer", "repository_maintainer"}
         and isinstance(record.get("reviewed_by"), str)
         and bool(record["reviewed_by"].strip())
         and isinstance(record.get("reviewed_at"), str)
-        and bool(record["reviewed_at"].strip())
+        and _valid_review_time(record["reviewed_at"])
         and record.get("withdrawal_status") == "active_at_review"
         and record.get("published_time_status") == "human_confirmed"
         and record.get("superseded") is not True
     )
+
+
+def _valid_review_time(value: str) -> bool:
+    try:
+        reviewed_at = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return reviewed_at.tzinfo is not None and reviewed_at.utcoffset() is not None
+    except ValueError:
+        return False
 
 
 def _validated_candidate(record: dict[str, object], root: Path) -> CandidatePassage | None:

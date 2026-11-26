@@ -20,17 +20,21 @@ def test_test_only_admitted_fixture_is_searchable() -> None:
 
 
 def test_withdrawn_or_superseded_record_is_not_admitted(tmp_path: Path) -> None:
-    source = (Path(__file__).parents[1] / "fixtures" / "m3_e2_test_only_admitted.json").read_text()
-    tmp_path.joinpath("corpus.json").write_text(
-        source.replace(
-            '"withdrawal_status": "active_at_review"', '"withdrawal_status": "withdrawn"'
-        )
+    fixture_dir = Path(__file__).parents[1] / "fixtures"
+    payload = json.loads(
+        (fixture_dir / "m3_e2_test_only_admitted.json").read_text(encoding="utf-8")
     )
-    assert (
-        not M3E2RealSourceProvider(tmp_path / "corpus.json")
-        .retrieve_candidates("student")
-        .corpus_ready
+    record = payload["passages"][0]
+    (tmp_path / record["snapshot_ref"]).write_bytes(
+        (fixture_dir / record["snapshot_ref"]).read_bytes()
     )
+    manifest = tmp_path / "corpus.json"
+    for field, invalid in (("withdrawal_status", "withdrawn"), ("superseded", True)):
+        original = record[field]
+        record[field] = invalid
+        manifest.write_text(json.dumps(payload), encoding="utf-8")
+        assert not M3E2RealSourceProvider(manifest).retrieve_candidates("student").corpus_ready
+        record[field] = original
 
 
 def test_pending_and_tampered_capture_are_excluded(tmp_path: Path) -> None:
@@ -49,6 +53,29 @@ def test_pending_and_tampered_capture_are_excluded(tmp_path: Path) -> None:
     manifest.write_text(json.dumps(payload), encoding="utf-8")
     capture.write_text("tampered", encoding="utf-8")
     assert not M3E2RealSourceProvider(manifest).retrieve_candidates("student").corpus_ready
+
+
+def test_incomplete_review_is_excluded(tmp_path: Path) -> None:
+    fixture_dir = Path(__file__).parents[1] / "fixtures"
+    payload = json.loads(
+        (fixture_dir / "m3_e2_test_only_admitted.json").read_text(encoding="utf-8")
+    )
+    record = payload["passages"][0]
+    (tmp_path / record["snapshot_ref"]).write_bytes(
+        (fixture_dir / record["snapshot_ref"]).read_bytes()
+    )
+    manifest = tmp_path / "corpus.json"
+    for field, invalid in (
+        ("reuse_review_status", "pending_human_review"),
+        ("reuse_review_status", None),
+        ("reviewed_at", "not-a-timestamp"),
+        ("reviewed_at", "2026-01-01T00:00:00"),
+    ):
+        original = record[field]
+        record[field] = invalid
+        manifest.write_text(json.dumps(payload), encoding="utf-8")
+        assert not M3E2RealSourceProvider(manifest).retrieve_candidates("student").corpus_ready
+        record[field] = original
 
 
 def test_superseded_deadline_notice_is_attached_to_passage(tmp_path: Path) -> None:

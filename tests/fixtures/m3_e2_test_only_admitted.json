@@ -12,6 +12,7 @@
       "admission_status": "admitted",
       "provenance_verified": true,
       "review_decision": "approved",
+      "reuse_review_status": "approved_for_attributed_retrieval",
       "review_independence": "independent_reviewer",
       "reviewed_by": "test-only-fixture",
       "reviewed_at": "2026-01-01T00:00:00Z",
