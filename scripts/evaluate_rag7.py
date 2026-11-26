@@ -44,6 +44,7 @@ def load_frozen(
         or not utc_time(lock.get("frozen_at_utc"))
     ):
         raise ValueError("Independent human review has not been confirmed")
+    frozen_at = datetime.fromisoformat(lock["frozen_at_utc"].replace("Z", "+00:00"))
     queries = data.get("queries", [])
     if not queries:
         raise ValueError("No reviewed queries")
@@ -56,6 +57,14 @@ def load_frozen(
         or any(family_splits.get(family) not in {"dev", "test"} for family in doc_families.values())
     ):
         raise ValueError("Every source document requires a family and split")
+    seen_sources: dict[tuple[str, str], str] = {}
+    for doc in source["documents"]:
+        split = family_splits[doc_families[doc["document_id"]]]
+        for kind, value in (("source", doc["source_identifier"]), ("exact text", doc["text"])):
+            key = (kind, value)
+            if key in seen_sources and seen_sources[key] != split:
+                raise ValueError(f"Duplicate {kind} crosses development and test")
+            seen_sources[key] = split
     families: dict[str, set[str]] = defaultdict(set)
     ids: set[str] = set()
     for row in queries:
@@ -76,6 +85,11 @@ def load_frozen(
             or reviewers[0]["id"].casefold() == reviewers[1]["id"].casefold()
         ):
             raise ValueError("Two distinct reviewers are required")
+        if any(
+            datetime.fromisoformat(r["reviewed_at_utc"].replace("Z", "+00:00")) > frozen_at
+            for r in reviewers
+        ):
+            raise ValueError("Review occurred after freeze")
         if not isinstance(row.get("disagreement"), bool):
             raise ValueError("Missing disagreement status")
         if row["disagreement"] and (
@@ -84,6 +98,11 @@ def load_frozen(
             or not utc_time(row.get("adjudicated_at_utc"))
         ):
             raise ValueError("Unresolved disagreement")
+        if (
+            row["disagreement"]
+            and datetime.fromisoformat(row["adjudicated_at_utc"].replace("Z", "+00:00")) > frozen_at
+        ):
+            raise ValueError("Adjudication occurred after freeze")
         if row.get("language") not in {"kn", "hi", "en"} or row.get("split") not in {"dev", "test"}:
             raise ValueError("Invalid language or split")
         if not row.get("query_id") or row["query_id"] in ids or not row.get("claim", "").strip():

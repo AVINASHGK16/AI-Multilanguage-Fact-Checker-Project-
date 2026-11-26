@@ -5,6 +5,7 @@ import csv
 import json
 from pathlib import Path
 
+from aiml24.retrieval.passage_index import Document, PassageIndex
 from aiml24.retrieval.real_source import _admitted, _validated_candidate
 
 QUERIES = (
@@ -19,6 +20,7 @@ FIELDS = (
     "source_family",
     "document_id",
     "passage_id",
+    "indexed_passage_id",
     "source_url",
     "publisher",
     "publication_date",
@@ -46,6 +48,20 @@ def prepare(manifest: Path, root: Path, output: Path) -> int:
     for record in payload["passages"]:
         if not _admitted(record) or _validated_candidate(record, root) is None:
             continue
+        document = Document(
+            record["passage_id"],
+            record["excerpt"],
+            record["url"],
+            record["publisher"],
+            record["passage_id"],
+            record["language"],
+            record["published_at"],
+            "admitted_verified",
+            record["content_sha256"],
+        )
+        indexed = PassageIndex.build("review", (document,)).passages
+        if len(indexed) != 1 or indexed[0].text != record["excerpt"]:
+            raise ValueError("Review packet requires one exact indexed passage per source excerpt")
         for query_id, language, claim in QUERIES:
             rows.append(
                 {
@@ -55,6 +71,7 @@ def prepare(manifest: Path, root: Path, output: Path) -> int:
                     "source_family": "pib-nmmss",
                     "document_id": record["document_id"],
                     "passage_id": record["passage_id"],
+                    "indexed_passage_id": indexed[0].passage_id,
                     "source_url": record["url"],
                     "publisher": record["publisher"],
                     "publication_date": record["published_at"],

@@ -105,3 +105,23 @@ def test_test_only_review_fixture_runs_all_methods(
     rows = run(labels, corpus, manifest, tmp_path, "test")
     assert {row["method"] for row in rows} == {"bm25", "semantic", "hybrid"}
     assert all(row["recall3"] == 1 for row in rows)
+
+    changed = json.loads(labels.read_text(encoding="utf-8"))
+    changed["queries"][0]["reviewers"][0]["reviewed_at_utc"] = "2026-01-02T00:00:00Z"
+    labels.write_text(json.dumps(changed), encoding="utf-8")
+    lock = json.loads(manifest.read_text(encoding="utf-8"))
+    lock["labels_sha256"] = sha(labels)
+    manifest.write_text(json.dumps(lock), encoding="utf-8")
+    with pytest.raises(ValueError, match="after freeze"):
+        load_frozen(labels, corpus, manifest)
+
+    source = json.loads(corpus.read_text(encoding="utf-8"))
+    other = dict(source["documents"][0], document_id="duplicate")
+    source["documents"].append(other)
+    source["document_families"]["duplicate"] = "dev-family"
+    source["family_splits"]["dev-family"] = "dev"
+    corpus.write_text(json.dumps(source), encoding="utf-8")
+    lock["corpus_sha256"] = sha(corpus)
+    manifest.write_text(json.dumps(lock), encoding="utf-8")
+    with pytest.raises(ValueError, match="crosses development and test"):
+        load_frozen(labels, corpus, manifest)

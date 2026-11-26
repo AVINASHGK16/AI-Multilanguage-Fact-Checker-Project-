@@ -39,6 +39,9 @@ is historical; review its applicability, not simply its provenance. Both excerpt
 belong to one NMMSS source family, so these candidates cannot alone form independent development
 and test splits or evaluate native-language source coverage. Pending Hindi/Kannada sources remain
 excluded. The worksheet is a pilot, not a benchmark or independently reviewed data.
+Each row contains both the manifest `passage_id` and the deterministic `indexed_passage_id` used
+by the evaluator. To reproduce that mapping, set the evaluator `Document.document_id` to the
+manifest passage ID and its `text` to the exact excerpt; do not substitute the release ID.
 
 Generate a new worksheet without overwriting a reviewer's existing copy:
 
@@ -79,6 +82,9 @@ A lock JSON includes `labels_sha256`, `corpus_sha256`, `human_review_confirmed: 
 identities, qualifications, actual decisions, dataset rights, near-duplicate isolation and the
 freeze chronology. Hashes detect changes; self-declared JSON cannot prove those human facts. No
 reviewed lock is supplied here. Do not tune ranking or abstention on the frozen test split.
+The checker rejects review or adjudication timestamps after the freeze and rejects identical
+source identifiers or exact source texts split across development and test. It cannot detect
+near duplicates, translations, misdeclared families or fabricated review metadata.
 
 ```powershell
 $env:PYTHONPATH='src'
