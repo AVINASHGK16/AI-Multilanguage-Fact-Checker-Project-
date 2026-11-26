@@ -6,9 +6,16 @@ AIML-24 is the foundation for a fact-checking system that is designed to work wi
 Hindi, and English. Its central rule is simple: a later verdict should be traceable to evidence,
 and the system should be able to say "not enough evidence" instead of guessing.
 
-This repository is at **Phase F1: foundation**. It has shared data contracts, test fixtures,
-documentation, and quality checks. It does **not** yet normalize text, extract claims, search for
-evidence, assess truth, call an LLM, or use an external service.
+The current Phase 1 workbench includes experimental normalization, language identification,
+tokenization, lexical retrieval, source assessment and an optional local NLI adapter. It does not
+issue factual verdicts. Earlier F1 sections below describe historical scope, not current status.
+
+Real-source claim analysis uses `AIML24_M3_E2_CORPUS` for the reviewed manifest and
+`AIML24_M3_E2_CAPTURE_ROOT` for retained captures. Pending records are excluded; capture hashes and
+exact excerpts are checked before retrieval. `AIML24_M5_PROJECT` and `AIML24_M5_CHECKPOINT` enable
+the separate local NLI adapter. Missing approvals or artifacts produce explicit blocked states.
+The first two PIB passages have maintainer review records in this worktree; the earlier deadline is
+superseded and marked potentially outdated. Review records are not truth judgments.
 
 ## Current data flow
 
@@ -17,7 +24,7 @@ Raw input -> normalized input -> language result -> extracted claim
                                                     -> retrieved evidence -> verification result
 ```
 
-The arrows describe the intended future flow. Only the versioned data shapes are implemented now.
+The arrows include later stages; the implemented path stops at evidence readiness and optional NLI.
 For example, a `RawInput` keeps submitted text exactly as it was received, while a future
 `NormalizedInput` can record a separate derived form and every normalization step.
 
