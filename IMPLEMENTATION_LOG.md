@@ -391,3 +391,10 @@ The unchanged seven-case synthetic diagnostic and a real multilingual E5 window 
 findings and the lack of reviewed relevance/abstention labels are in
 [`docs/experiments/rag-6-readiness.md`](docs/experiments/rag-6-readiness.md). This does not
 establish factual accuracy or a production-ready abstention threshold.
+
+## RAG-7 — review foundation (2026-11-26)
+
+Prepared six unreviewed multilingual claim/passage pairs from two admitted, capture-verified PIB
+excerpts; added a frozen-label evaluation runner and a synthetic overlapping-window experiment.
+No human review or new admission was fabricated, no benchmark was modified and overlap is not
+enabled in the production pipeline. See [RAG-7 research record](docs/experiments/rag-7-multilingual-evaluation.md).
