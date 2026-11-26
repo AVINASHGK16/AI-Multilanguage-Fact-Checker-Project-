@@ -381,3 +381,13 @@ Synthetic and withdrawn sources are excluded; pending admission, missing/ambiguo
 missing excerpt references require review. A typed NLI adapter Protocol and explicit unavailable
 adapter establish the future model boundary without installing a model or producing predictions.
 The M3-E2 connection remains blocked until an independently reviewed admitted source is available.
+# RAG-6 — research readiness (2026-11-26)
+
+From main `12f9ad0`, added exact offset-preserving E5 windows for the admitted PIB hybrid
+provider, a blank independent-review worksheet and structural checks, corrected the current
+architecture/workbench documentation, and updated Vite 6.2.7 to 6.4.6 after a full npm audit.
+Existing benchmark labels, local checkpoints and source-admission records were not changed.
+The unchanged seven-case synthetic diagnostic and a real multilingual E5 window smoke test ran;
+findings and the lack of reviewed relevance/abstention labels are in
+[`docs/experiments/rag-6-readiness.md`](docs/experiments/rag-6-readiness.md). This does not
+establish factual accuracy or a production-ready abstention threshold.

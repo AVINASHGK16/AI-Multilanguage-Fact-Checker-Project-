@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from aiml24.retrieval.prototype import _tokens
@@ -31,6 +32,45 @@ class Passage:
     start_char: int
     end_char: int
     text_sha256: str
+    parent_passage_id: str | None = None
+
+
+def bounded_windows(index: PassageIndex, fits: Callable[[str], bool]) -> PassageIndex:
+    """Split paragraphs into exact contiguous, token-bounded source slices."""
+    windows: list[Passage] = []
+    for parent in index.passages:
+        if fits(parent.text):
+            windows.append(parent)
+            continue
+        start = 0
+        while start < len(parent.text):
+            low, high, end = start + 1, len(parent.text), start
+            while low <= high:
+                middle = (low + high) // 2
+                if fits(parent.text[start:middle]):
+                    end, low = middle, middle + 1
+                else:
+                    high = middle - 1
+            if end == start:
+                raise ValueError("A source character cannot fit the E5 token limit")
+            text = parent.text[start:end]
+            if not fits(text):
+                raise ValueError("Window exceeds the E5 token limit")
+            absolute_start = parent.start_char + start
+            absolute_end = parent.start_char + end
+            windows.append(
+                Passage(
+                    f"{parent.passage_id}/w{start}:{end}",
+                    parent.document,
+                    text,
+                    absolute_start,
+                    absolute_end,
+                    hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                    parent.passage_id,
+                )
+            )
+            start = end
+    return PassageIndex(index.corpus_id, index.version + "+e5-windows-v1", tuple(windows))
 
 
 @dataclass(frozen=True)

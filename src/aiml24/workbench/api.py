@@ -129,6 +129,10 @@ class RetrievedPassageResponse(WorkbenchModel):
     temporal_notice: str | None
     bm25_rank: int | None
     semantic_rank: int | None
+    parent_passage_id: str | None
+    start_char: int | None
+    end_char: int | None
+    excerpt_sha256: str | None
 
 
 class ClaimProcessResponse(WorkbenchModel):
@@ -429,6 +433,10 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
                 temporal_notice=item.source.temporal_notice,
                 bm25_rank=item.bm25_rank,
                 semantic_rank=item.semantic_rank,
+                parent_passage_id=item.parent_passage_id,
+                start_char=item.start_char,
+                end_char=item.end_char,
+                excerpt_sha256=item.excerpt_sha256,
             )
             for item in result.retrieved_passages
         ],

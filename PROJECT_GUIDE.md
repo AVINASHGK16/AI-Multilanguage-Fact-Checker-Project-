@@ -7,11 +7,12 @@ Hindi, and English. Its central rule is simple: a later verdict should be tracea
 and the system should be able to say "not enough evidence" instead of guessing.
 
 The current Phase 1 workbench includes experimental normalization, language identification,
-tokenization, lexical retrieval, source assessment and an optional local NLI adapter. It does not
+tokenization, BM25 and multilingual E5/RRF hybrid retrieval, source assessment and an optional local NLI adapter. It does not
 issue factual verdicts. Earlier F1 sections below describe historical scope, not current status.
 
 Real-source claim analysis uses `AIML24_M3_E2_CORPUS` for the reviewed manifest and
-`AIML24_M3_E2_CAPTURE_ROOT` for retained captures. Pending records are excluded; capture hashes and
+`AIML24_M3_E2_CAPTURE_ROOT` for retained captures. `AIML24_E5_MODEL` enables hybrid retrieval;
+without it the configured real-source provider uses lexical BM25. Pending records are excluded; capture hashes and
 exact excerpts are checked before retrieval. `AIML24_M5_PROJECT` and `AIML24_M5_CHECKPOINT` enable
 the separate local NLI adapter. Missing approvals or artifacts produce explicit blocked states.
 The first two PIB passages have maintainer review records in this worktree; the earlier deadline is
@@ -20,8 +21,9 @@ superseded and marked potentially outdated. Review records are not truth judgmen
 ## Current data flow
 
 ```text
-Raw input -> normalized input -> language result -> extracted claim
-                                                    -> retrieved evidence -> verification result
+Explicit claim -> admitted-source BM25 + E5/RRF -> M4 source and temporal assessment
+               -> eligible evidence + claim -> optional mDeBERTa NLI (no verdict)
+Workbench analysis separately exposes fastText and script detection.
 ```
 
 The arrows include later stages; the implemented path stops at evidence readiness and optional NLI.
@@ -33,13 +35,13 @@ For example, a `RawInput` keeps submitted text exactly as it was received, while
 | Module | Why it exists | Current state |
 | --- | --- | --- |
 | `contracts` | Lets independent modules exchange predictable data. | Implemented; see [`models.py`](src/aiml24/contracts/models.py). |
-| `input_understanding` | Will preserve, normalize, and identify incoming language/script. | Placeholder only. |
-| `claim_processing` | Will find statements that can be checked. | Placeholder only. |
-| `retrieval` | Will locate possible supporting or contradicting sources. | Placeholder only. |
-| `evidence_evaluation` | Will assess source relevance, provenance, and freshness. | Placeholder only. |
+| `input_understanding` | Preserve, normalize and identify language/script. | Experimental fastText, script detection and normalization. |
+| `claim_processing` | Accept explicit user claims and investigate checkability. | Implemented intake; checkability remains experimental. |
+| `retrieval` | Find candidate passages. | Experimental BM25, E5 and hybrid RRF; relevance is unverified. |
+| `evidence_evaluation` | Assess provenance and temporal readiness; expose NLI boundary. | Implemented eligibility checks and optional experimental NLI. |
 | `verification` | Will issue an evidence-linked verdict or abstain. | Placeholder only. |
 | `explanation` | Will explain a verdict, limits, and citations. | Placeholder only. |
-| `orchestration` | Will coordinate the bounded pipeline. | Placeholder only; no agent framework selected. |
+| `orchestration` | Coordinate the bounded pipeline. | Synchronous coordinator; no agent framework. |
 
 ## Technology stack
 
@@ -50,7 +52,7 @@ For example, a `RawInput` keeps submitted text exactly as it was received, while
 | Data validation | Pydantic contracts | Alternative schema libraries |
 | Tests | pytest | Multilingual quality benchmark methodology |
 | Quality checks | Ruff formatting/linting and mypy type checking | Alternative linters/type checkers |
-| AI, retrieval, storage | None | Models, translation, search, databases, vector stores, agents |
+| AI, retrieval, storage | Local experimental fastText, E5, BM25 and mDeBERTa | Translation, databases, vector stores, agents |
 
 Python, uv, and pytest were explicitly authorized for Phase F1. Ruff, mypy, Hatchling, and
 Pydantic are present implementation choices; they are recorded as provisional in

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from aiml24.retrieval.passage_index import Passage, PassageIndex
+from aiml24.retrieval.passage_index import Passage, PassageIndex, bounded_windows
 
 MODEL_ID = "intfloat/multilingual-e5-small"
 MODEL_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
@@ -71,6 +71,26 @@ class LocalE5Encoder:
                 f"Local E5 inference unavailable ({type(exc).__name__})"
             ) from exc
 
+    def fits_passage(self, text: str) -> bool:
+        """Check the complete prefixed passage, including special tokens, without truncation."""
+        if self._tokenizer is None:
+            try:
+                from transformers import AutoTokenizer
+
+                for name, expected in ARTIFACT_HASHES.items():
+                    with (self.path / name).open("rb") as artifact:
+                        if hashlib.file_digest(artifact, "sha256").hexdigest() != expected:
+                            raise ModelUnavailableError(f"E5 artifact checksum mismatch: {name}")
+                self._tokenizer = AutoTokenizer.from_pretrained(
+                    self.path, local_files_only=True, trust_remote_code=False
+                )
+            except Exception as exc:
+                raise ModelUnavailableError(
+                    f"Local E5 tokenizer unavailable ({type(exc).__name__})"
+                ) from exc
+        encoded = self._tokenizer("passage: " + text, truncation=False, verbose=False)
+        return len(encoded["input_ids"]) <= MAX_TOKENS
+
 
 @dataclass(frozen=True)
 class SemanticHit:
@@ -96,19 +116,29 @@ class SemanticIndex:
         self.index = index
         self.encoder = encoder
         self._cache: dict[tuple[str, str, str, str], tuple[float, ...]] = {}
+        self._windows: tuple[tuple[Passage, Passage], ...] | None = None
 
     def search(self, query: str, top_k: int = 3) -> tuple[SemanticHit, ...]:
         if not query.strip() or not 1 <= top_k <= 100:
             raise ValueError("Query must be non-empty and top_k between 1 and 100")
         query_vector = _normalize(self.encoder.encode("query: " + query))
-        results = []
-        for passage in self.index.passages:
+        if self._windows is None:
+            fits = getattr(self.encoder, "fits_passage", None)
+            pairs: list[tuple[Passage, Passage]] = []
+            for parent in self.index.passages:
+                single = PassageIndex(self.index.corpus_id, self.index.version, (parent,))
+                children = bounded_windows(single, fits).passages if fits is not None else (parent,)
+                pairs.extend((parent, child) for child in children)
+            self._windows = tuple(pairs)
+        scores: dict[str, tuple[float, Passage]] = {}
+        for parent, passage in self._windows:
             key = (MODEL_REVISION, self.index.version, passage.passage_id, passage.text_sha256)
             if key not in self._cache:
                 self._cache[key] = _normalize(self.encoder.encode("passage: " + passage.text))
             score = sum(a * b for a, b in zip(query_vector, self._cache[key], strict=True))
-            results.append((score, passage))
-        ranked = sorted(results, key=lambda item: (-item[0], item[1].passage_id))[:top_k]
+            if parent.passage_id not in scores or score > scores[parent.passage_id][0]:
+                scores[parent.passage_id] = (score, parent)
+        ranked = sorted(scores.values(), key=lambda item: (-item[0], item[1].passage_id))[:top_k]
         return tuple(
             SemanticHit(passage, score, i + 1) for i, (score, passage) in enumerate(ranked)
         )
