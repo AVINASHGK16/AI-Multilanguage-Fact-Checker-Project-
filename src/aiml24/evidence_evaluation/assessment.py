@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from pathlib import Path
 
 from aiml24.contracts.models import LanguageCode
 
@@ -37,6 +38,7 @@ class RetrievalRelevanceStatus(StrEnum):
     """A lexical score is only a candidate-selection signal, never semantic relevance."""
 
     LEXICAL_CANDIDATE_ONLY = "lexical_candidate_only"
+    HYBRID_CANDIDATE_ONLY = "hybrid_candidate_only"
     NO_RETRIEVAL_SIGNAL = "no_retrieval_signal"
 
 
@@ -62,6 +64,14 @@ class SourceRecord:
     timezone_ambiguous: bool = False
     potentially_outdated: bool = False
     temporal_notice: str | None = None
+    document_id: str | None = None
+    title: str | None = None
+    capture_ref: str | None = None
+    capture_sha256: str | None = None
+    parent_excerpt_id: str | None = None
+    parent_excerpt_sha256: str | None = None
+    manifest_path: Path | None = None
+    capture_root: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -94,6 +104,7 @@ class EvidenceAssessment:
     temporal_status: TemporalStatus
     retrieval_relevance: RetrievalRelevanceStatus
     reasons: tuple[str, ...]
+    provenance_verification: str = "unavailable"
 
 
 def assess_evidence(original_claim: str, candidate: CandidatePassage) -> EvidenceAssessment:
@@ -102,6 +113,12 @@ def assess_evidence(original_claim: str, candidate: CandidatePassage) -> Evidenc
     integrity = _integrity_status(candidate.excerpt, candidate.source.recorded_excerpt)
     temporal = _temporal_status(candidate.source)
     relevance = _relevance_status(candidate.retrieval_score)
+    if (
+        candidate.retrieval_method == "hybrid_rrf"
+        and relevance == RetrievalRelevanceStatus.LEXICAL_CANDIDATE_ONLY
+    ):
+        relevance = RetrievalRelevanceStatus.HYBRID_CANDIDATE_ONLY
+    provenance_verification = "unavailable"
     reasons: list[str] = []
     if _is_synthetic_identifier(candidate.source.source_identifier):
         reasons.append("source identifier is explicitly synthetic and excluded")
@@ -109,6 +126,13 @@ def assess_evidence(original_claim: str, candidate: CandidatePassage) -> Evidenc
         reasons.append("source is withdrawn and excluded by source policy")
     elif candidate.source.provenance_status != SourceProvenanceStatus.ADMITTED_VERIFIED:
         reasons.append("source is not admitted and provenance-verified")
+    else:
+        from aiml24.evidence_evaluation.provenance import verify_provenance
+
+        verified, provenance_reason = verify_provenance(candidate)
+        provenance_verification = "verified" if verified else "failed"
+        if not verified:
+            reasons.append(provenance_reason)
     if integrity == PassageIntegrityStatus.EMPTY:
         reasons.append("retrieved excerpt is empty")
     elif integrity == PassageIntegrityStatus.ALTERED:
@@ -121,24 +145,28 @@ def assess_evidence(original_claim: str, candidate: CandidatePassage) -> Evidenc
         reasons.append("publication time metadata is timezone-ambiguous")
     elif temporal == TemporalStatus.POTENTIALLY_OUTDATED:
         reasons.append("source record is marked potentially outdated")
-    if relevance == RetrievalRelevanceStatus.LEXICAL_CANDIDATE_ONLY:
-        if candidate.retrieval_method == "hybrid_rrf":
-            reasons.append(
-                "hybrid ranking is a retrieval signal; semantic relevance remains unverified"
-            )
-        else:
-            reasons.append("retrieval score is lexical only; semantic relevance remains unverified")
+    if relevance == RetrievalRelevanceStatus.HYBRID_CANDIDATE_ONLY:
+        reasons.append(
+            "hybrid ranking is a retrieval signal; semantic relevance remains unverified"
+        )
+    elif relevance == RetrievalRelevanceStatus.LEXICAL_CANDIDATE_ONLY:
+        reasons.append("retrieval score is lexical only; semantic relevance remains unverified")
     else:
         reasons.append("retrieval returned no positive lexical signal")
     return EvidenceAssessment(
         original_claim=original_claim,
         passage_id=candidate.passage_id,
-        readiness=_readiness(candidate.source, integrity, temporal),
+        readiness=(
+            EvaluationReadiness.EXCLUDED
+            if provenance_verification == "failed"
+            else _readiness(candidate.source, integrity, temporal)
+        ),
         provenance_status=candidate.source.provenance_status,
         integrity_status=integrity,
         temporal_status=temporal,
         retrieval_relevance=relevance,
         reasons=tuple(reasons),
+        provenance_verification=provenance_verification,
     )
 
 

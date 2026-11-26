@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, tzinfo
 
+import pytest
+
 from aiml24.contracts.models import LanguageCode
 from aiml24.evidence_evaluation.assessment import (
     CandidatePassage,
@@ -18,6 +20,15 @@ from aiml24.evidence_evaluation.nli import (
     NLIResponse,
     UnavailableNLIAdapter,
 )
+
+
+@pytest.fixture(autouse=True)
+def stub_external_provenance(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These pre-existing M4 unit tests isolate assessment from filesystem provenance."""
+    monkeypatch.setattr(
+        "aiml24.evidence_evaluation.provenance.verify_provenance",
+        lambda candidate: (True, "test-only stub"),
+    )
 
 
 def _source(

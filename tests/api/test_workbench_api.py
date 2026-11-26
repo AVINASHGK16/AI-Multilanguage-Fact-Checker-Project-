@@ -170,6 +170,10 @@ def test_claim_processing_exposes_test_only_admitted_passage_without_a_verdict()
     assert response.status_code == 200
     body = response.json()
     assert body["retrieved_passages"][0]["source_url"] == "https://example.test/pib-001"
+    assert body["retrieved_passages"][0]["document_id"] == "test-only-document-001"
+    assert body["retrieved_passages"][0]["capture_sha256"]
+    assert body["retrieved_passages"][0]["coordinate_system"] == "retained_excerpt_characters"
+    assert body["evidence_assessments"][0]["provenance_verification"] == "verified"
     assert body["evidence_assessments"][0]["readiness"] == "eligible_for_further_evaluation"
     assert body["processing_status"] == "nli_unavailable"
     assert "verdict" not in body

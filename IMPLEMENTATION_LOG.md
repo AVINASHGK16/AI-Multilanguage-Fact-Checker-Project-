@@ -398,3 +398,10 @@ Prepared six unreviewed multilingual claim/passage pairs from two admitted, capt
 excerpts; added a frozen-label evaluation runner and a synthetic overlapping-window experiment.
 No human review or new admission was fabricated, no benchmark was modified and overlap is not
 enabled in the production pipeline. See [RAG-7 research record](docs/experiments/rag-7-multilingual-evaluation.md).
+
+## RAG-8 — evidence provenance (2026-11-26)
+
+Added manifest-backed capture, retained-excerpt and window validation before real-source NLI;
+exposed provenance fields in the API and workbench. The [RAG-8 record](docs/experiments/rag-8-evidence-provenance.md)
+documents actual model smoke results and limitations. Local source admission and model artifacts
+were not changed.

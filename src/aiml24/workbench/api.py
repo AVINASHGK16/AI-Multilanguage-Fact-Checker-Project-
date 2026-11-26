@@ -105,6 +105,7 @@ class EvidenceAssessmentResponse(WorkbenchModel):
     temporal_status: str
     retrieval_relevance: str
     reasons: list[str]
+    provenance_verification: str
 
 
 class NLIInvocationResponse(WorkbenchModel):
@@ -133,6 +134,14 @@ class RetrievedPassageResponse(WorkbenchModel):
     start_char: int | None
     end_char: int | None
     excerpt_sha256: str | None
+    document_id: str | None
+    title: str | None
+    capture_ref: str | None
+    capture_sha256: str | None
+    parent_excerpt_id: str | None
+    parent_excerpt_sha256: str | None
+    coordinate_system: str | None
+    admission_record_id: str | None
 
 
 class ClaimProcessResponse(WorkbenchModel):
@@ -437,6 +446,16 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
                 start_char=item.start_char,
                 end_char=item.end_char,
                 excerpt_sha256=item.excerpt_sha256,
+                document_id=item.source.document_id,
+                title=item.source.title,
+                capture_ref=item.source.capture_ref,
+                capture_sha256=item.source.capture_sha256,
+                parent_excerpt_id=item.source.parent_excerpt_id,
+                parent_excerpt_sha256=item.source.parent_excerpt_sha256,
+                coordinate_system="retained_excerpt_characters"
+                if item.start_char is not None
+                else None,
+                admission_record_id=item.source.parent_excerpt_id,
             )
             for item in result.retrieved_passages
         ],
@@ -449,6 +468,7 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
                 temporal_status=item.temporal_status,
                 retrieval_relevance=item.retrieval_relevance,
                 reasons=list(item.reasons),
+                provenance_verification=item.provenance_verification,
             )
             for item in result.evidence_assessments
         ],
