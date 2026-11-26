@@ -118,7 +118,12 @@ def assess_evidence(original_claim: str, candidate: CandidatePassage) -> Evidenc
     elif temporal == TemporalStatus.POTENTIALLY_OUTDATED:
         reasons.append("source record is marked potentially outdated")
     if relevance == RetrievalRelevanceStatus.LEXICAL_CANDIDATE_ONLY:
-        reasons.append("retrieval score is lexical only; semantic relevance remains unverified")
+        if candidate.retrieval_method == "hybrid_rrf":
+            reasons.append(
+                "hybrid ranking is a retrieval signal; semantic relevance remains unverified"
+            )
+        else:
+            reasons.append("retrieval score is lexical only; semantic relevance remains unverified")
     else:
         reasons.append("retrieval returned no positive lexical signal")
     return EvidenceAssessment(

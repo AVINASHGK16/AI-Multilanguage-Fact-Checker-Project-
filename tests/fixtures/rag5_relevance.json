@@ -1,0 +1,9 @@
+[
+  {"query":"ಕರ್ನಾಟಕ","language":"kn","relevant":["6131fdfdcc35ffb5:0:38"]},
+  {"query":"ಬೆಂಗಳೂರು Metro","language":"kn","relevant":["6131fdfdcc35ffb5:40:60"]},
+  {"query":"दिल्ली","language":"hi","relevant":["83953150467edd6a:0:29"]},
+  {"query":"मुंबई योजना","language":"hi","relevant":["83953150467edd6a:31:48"]},
+  {"query":"students","language":"en","relevant":["64b572a9dcb561e7:0:33"]},
+  {"query":"rainfall","language":"en","relevant":["64b572a9dcb561e7:35:77"]},
+  {"query":"ocean penguin","language":"en","relevant":[]}
+]
