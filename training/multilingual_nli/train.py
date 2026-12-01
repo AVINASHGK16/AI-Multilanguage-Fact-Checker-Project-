@@ -8,7 +8,7 @@ import platform
 from datetime import UTC, datetime
 from pathlib import Path
 
-from data import LABELS, read_records, sha256, validate_disjoint
+from data import LABELS, read_records, sha256, validate_disjoint, verify_model_snapshot
 
 
 def main() -> None:
@@ -16,6 +16,11 @@ def main() -> None:
     parser.add_argument("--train", required=True, type=Path)
     parser.add_argument("--validation", required=True, type=Path)
     parser.add_argument("--model", required=True, type=Path)
+    parser.add_argument(
+        "--model-checksums",
+        type=Path,
+        default=Path("training/multilingual_nli/model_checksums.json"),
+    )
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--acknowledge-translated-pilot-risk", action="store_true")
@@ -33,6 +38,7 @@ def main() -> None:
         raise SystemExit(
             "A verified local model checkpoint is required; runtime downloads are disabled"
         )
+    verify_model_snapshot(args.model, args.model_checksums)
     if args.output.resolve() == args.model.resolve() or args.output.resolve().is_relative_to(
         args.model.resolve()
     ):
