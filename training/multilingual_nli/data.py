@@ -38,11 +38,13 @@ def read_records(path: Path, split: str) -> list[dict[str, str]]:
         if row.get("review_status") != "accepted" and row.get("dataset_type") != "translated_pilot":
             raise ValueError(f"Line {line_number}: review not accepted or pilot type not declared")
         seen.add(row["id"])
-        records.append({
-            **{key: str(row[key]) for key in fields},
-            "dataset_type": str(row.get("dataset_type", "reviewed")),
-            "review_status": str(row.get("review_status", "")),
-        })
+        records.append(
+            {
+                **{key: str(row[key]) for key in fields},
+                "dataset_type": str(row.get("dataset_type", "reviewed")),
+                "review_status": str(row.get("review_status", "")),
+            }
+        )
     if not records:
         raise ValueError(f"No records in {path}")
     return records
@@ -53,7 +55,9 @@ def validate_disjoint(train: list[dict[str, str]], validation: list[dict[str, st
     families_validation = {row["family_id"] for row in validation}
     if families_train & families_validation:
         raise ValueError("Family IDs overlap between training and validation")
-    pairs_train = {(row["premise"].casefold().strip(), row["hypothesis"].casefold().strip()) for row in train}
+    pairs_train = {
+        (row["premise"].casefold().strip(), row["hypothesis"].casefold().strip()) for row in train
+    }
     pairs_validation = {
         (row["premise"].casefold().strip(), row["hypothesis"].casefold().strip())
         for row in validation
@@ -81,7 +85,9 @@ def classification_metrics(rows: list[dict[str, str]]) -> dict[str, Any]:
         fp = sum(confusion[r][index] for r in range(len(LABELS))) - tp
         precision = tp / (tp + fp) if tp + fp else 0.0
         recall = tp / (tp + fn) if tp + fn else 0.0
-        f1_values.append(2 * precision * recall / (precision + recall) if precision + recall else 0.0)
+        f1_values.append(
+            2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        )
         recall_values.append(recall)
     return {
         "count": len(rows),
