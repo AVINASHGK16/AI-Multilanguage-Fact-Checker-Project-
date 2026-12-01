@@ -153,7 +153,10 @@ class SynchronousClaimCoordinator:
         self._nli_adapter = nli_adapter or UnavailableNLIAdapter()
 
     def process(
-        self, acknowledgement: ClaimIntakeAcknowledgement, mode: RetrievalMode
+        self,
+        acknowledgement: ClaimIntakeAcknowledgement,
+        mode: RetrievalMode,
+        claim_language: LanguageCode = LanguageCode.UNKNOWN,
     ) -> ProcessingResult:
         provider = self._provider_for(mode)
         if provider.mode != mode:
@@ -247,6 +250,7 @@ class SynchronousClaimCoordinator:
                     NLIRequest(
                         original_claim=acknowledgement.raw_statement,
                         exact_evidence_passage=candidate.excerpt,
+                        claim_language=claim_language,
                         evidence_language=candidate.language,
                     )
                 ),
