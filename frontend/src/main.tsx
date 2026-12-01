@@ -104,8 +104,15 @@ function ClaimIntake() {
   return <><PageHeading eyebrow="EXPLICIT USER SUBMISSION" title="Claim intake">Submit a statement to see its detected language and script details.</PageHeading><section className="card form-card"><label htmlFor="claim-text">Statement <span className="required">Required</span></label><textarea id="claim-text" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} placeholder="Enter a Kannada, Hindi, English, or mixed-language statement." /><div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters · exact text is sent unchanged</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing…" : "Submit and analyze"}</button></div></section><ApiState error={error} />{result && <section className="card success"><div className="split"><h2>Submission acknowledged</h2><span className="status ready">Accepted</span></div><dl className="details"><Detail label="Submission ID" value={result.submission_id} /><Detail label="Received (UTC)" value={result.received_at} /><Detail label="Status" value={result.status} /></dl><div className="quote"><small>Exact submitted statement</small><p>{String(result.raw_statement ?? "")}</p></div>{claimIsNonPersistent(result) && <section className="notice warning"><b>Not persisted</b><span>This acknowledgement is process-memory only. It does not create a durable queue, store a claim, or begin verification.</span></section>}<TechnicalDetails result={result} /></section>}{analysisError && <p>{analysisError}</p>}{analysis && <AnalysisResult result={analysis} declaredLanguage={null} />}</>;
 }
 
+
+const EXAMPLE_CLAIMS = [
+  { language: "English", label: "NMMSS scholarship", text: "The National Means-cum-Merit Scholarship Scheme (NMMSS) provides an annual scholarship of ₹12,000 to eligible students." },
+  { language: "हिन्दी", label: "PM Vidyalaxmi", text: "पीएम विद्यालक्ष्मी योजना मेधावी छात्रों को वित्तीय सहायता प्रदान करती है।" },
+  { language: "ಕನ್ನಡ", label: "NMMSS scholarship", text: "NMMSS ಯೋಜನೆಯಡಿ ಅರ್ಹ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ವರ್ಷಕ್ಕೆ ₹12,000 ವಿದ್ಯಾರ್ಥಿವೇತನ ನೀಡಲಾಗುತ್ತದೆ." },
+] as const;
+
 function ClaimAnalysis() {
-  const [statement, setStatement] = useState("ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಯೋಜನೆ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಸಹಾಯ ನೀಡುತ್ತದೆ.");
+  const [statement, setStatement] = useState<string>(EXAMPLE_CLAIMS[0].text);
   const [result, setResult] = useState<Json | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -114,7 +121,7 @@ function ClaimAnalysis() {
     const { id, signal } = request.begin();
     setLoading(true); setError(null); setResult(null);
     try {
-      const answer = await postJson(`${API}/v1/claims/process`, { statement, retrieval_mode: "real_source" }, signal);
+      const answer = await postJson(API + "/v1/claims/process", { statement, retrieval_mode: "real_source" }, signal);
       if (!request.current(id)) return;
       if (!answer.response.ok) { setError("Analysis temporarily unavailable. Please try again."); return; }
       setResult(answer.body);
@@ -123,12 +130,26 @@ function ClaimAnalysis() {
       setError("Analysis temporarily unavailable. Please try again.");
     } finally { if (request.current(id)) setLoading(false); }
   }
-  return <><PageHeading eyebrow="EVIDENCE EXPLORER" title="Analyze a claim">Enter a statement to explore available evidence. Results are experimental and are not a final fact-check.</PageHeading>
-    <section className="card form-card"><label htmlFor="process-claim">Your claim</label><textarea id="process-claim" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} />
-      <div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing…" : "Analyze claim"}</button></div></section>
-    <ApiState error={error} />{result && <><ClaimResult result={result} /><TechnicalDetails result={result} /></>}
-    <details className="technical"><summary>Advanced details</summary><NLISandbox /></details>
-  </>;
+  return <div className="check-page">
+    <div className="workspace-heading"><div><p className="eyebrow">MULTILINGUAL EVIDENCE WORKSPACE</p><h1>Fact-checking workspace<span className="heading-sparkle" aria-hidden="true">✦</span></h1><p>Explore claims in Kannada, Hindi and English with traceable evidence and clear limitations.</p></div><span className="workspace-tag"><span aria-hidden="true">●</span> Experimental analysis</span></div>
+    <section className="claim-composer" aria-label="Claim checker">
+      <div className="composer-title"><span className="composer-icon" aria-hidden="true">✎</span><div><h2>Check a claim</h2><p>Enter a statement to compare it with admitted source evidence.</p></div></div>
+      <label className="visually-hidden" htmlFor="process-claim">Your claim</label>
+      <textarea id="process-claim" value={statement} onChange={(event) => { setStatement(event.target.value); setResult(null); setError(null); }} maxLength={MAX_CLAIM_CHARS} placeholder="Enter a claim in Kannada, Hindi or English…" disabled={loading} />
+      <div className="composer-bottom"><div className="composer-helper"><span>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters</span><span className="exact-text-note">Original text stays unchanged</span></div><button className="primary-action" onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing evidence…" : "✦ Analyze claim →"}</button></div>
+      <div className="examples-row" aria-label="Try an example"><span>Try an example:</span>{EXAMPLE_CLAIMS.map(example => <button type="button" key={example.language} disabled={loading} onClick={() => {setStatement(example.text); setResult(null); setError(null);}}>{example.language} <span>· {example.label}</span></button>)}</div>
+    </section>
+    <section className="pipeline-card" aria-label="Analysis process">
+      <div className="pipeline-caption"><div><span className="pipeline-symbol" aria-hidden="true">✧</span><div><strong>How evidence is assessed</strong><p>{loading ? "Processing your claim with the configured local models…" : result ? "Response received. Review the evidence and its limitations below." : "Each stage uses real backend results; no conclusion is generated in advance."}</p></div></div><span className="process-state">{loading ? "Processing" : result ? "Response received" : "Ready to analyze"}</span></div>
+      <div className="process-track">{[["01", "Read claim"], ["02", "Find sources"], ["03", "Verify evidence"], ["04", "Compare text"]].map(([step, label]) => <div className="process-step" key={step}><span>{step}</span><strong>{label}</strong></div>)}</div>
+    </section>
+    <ApiState error={error} />
+    {result ? <div className="analysis-columns"><div className="primary-results"><ClaimResult result={result} /><TechnicalDetails result={result} /></div><aside className="support-column">
+      <section className="card explainer-card"><div className="aside-heading"><span aria-hidden="true">✦</span><h2>Reading your result</h2></div><p>We show what the available evidence says, not an automatic true-or-false decision.</p><div className="legend-list"><div><span className="legend-dot green" /><strong>Evidence suggests support</strong><small>A model classified an eligible source passage as entailment.</small></div><div><span className="legend-dot amber" /><strong>More evidence needed</strong><small>The available passages are missing, outdated, uncertain or insufficient.</small></div><div><span className="legend-dot purple" /><strong>Conflicting evidence</strong><small>Eligible sources produce inconsistent NLI relationships.</small></div></div></section>
+      <section className="card research-card"><span className="research-icon" aria-hidden="true">⌁</span><h2>Why sources matter</h2><p>Source identity, capture integrity and historical applicability are checked before the NLI model runs.</p><div className="research-card-foot">Scores are not truth probabilities.</div></section>
+    </aside></div> : <section className="pre-result-help"><div><span aria-hidden="true">◎</span><strong>Evidence you can inspect</strong><p>Original passages, publication details and links to their publishers.</p></div><div><span aria-hidden="true">◇</span><strong>Built-in safeguards</strong><p>Unverified, outdated or unrelated evidence cannot silently become a factual verdict.</p></div></section>}
+    <details className="technical sandbox-panel"><summary>Research sandbox (advanced)</summary><NLISandbox /></details>
+  </div>;
 }
 
 function NLISandbox() { const [evidence, setEvidence] = useState("The student is eligible for assistance."); const [claim, setClaim] = useState("A student is eligible for assistance."); const [result, setResult] = useState<Json | null>(null); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false); async function submit() { setLoading(true); setError(null); setResult(null); try { const answer = await postJson(`${API}/v1/experiments/nli-sandbox`, { evidence_passage: evidence, claim }, new AbortController().signal); if (!answer.response.ok) { setError(messageForApiFailure(answer.response, answer.body)); return; } setResult(answer.body); } catch (caught) { setError(messageForNetworkFailure(caught)); } finally { setLoading(false); } } return <section className="card form-card"><h2>Experimental NLI sandbox</h2><section className="notice warning"><b>Unverified user-provided text</b><span>Manually entered evidence is not a source admission. The model output is experimental and never a factual verdict.</span></section><label htmlFor="sandbox-evidence">Evidence passage</label><textarea id="sandbox-evidence" value={evidence} onChange={(event) => setEvidence(event.target.value)} maxLength={MAX_CLAIM_CHARS} /><label htmlFor="sandbox-claim">Claim</label><textarea id="sandbox-claim" value={claim} onChange={(event) => setClaim(event.target.value)} maxLength={MAX_CLAIM_CHARS} /><button onClick={submit} disabled={loading || !canSubmitClaim(evidence) || !canSubmitClaim(claim)}>{loading ? "Running model…" : "Run experimental NLI"}</button><ApiState error={error} />{result && <section className="result-stack"><dl className="details"><Detail label="Status" value={result.status} /><Detail label="Relation" value={result.relation} /><Detail label="Model" value={result.model_identifier} /><Detail label="Version" value={result.model_version} /></dl><DataSection title="Raw model scores (not calibrated probabilities)" value={Object.entries(result.scores ?? {}).map(([label, score]) => ({ label, score }))} /><p className="muted">{String(result.warning ?? "")}</p><TechnicalDetails result={result} /></section>}</section>; }
