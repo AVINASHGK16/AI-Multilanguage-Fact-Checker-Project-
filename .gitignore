@@ -27,3 +27,15 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local NLI training and evaluation: never commit private datasets or weights
+.venv-nli/
+training_data/
+training/multilingual_nli/runs/
+training/multilingual_nli/model/
+training/multilingual_nli/data/
+*.safetensors
+*.pt
+*.pth
+*.bin
+adapter_model.*
