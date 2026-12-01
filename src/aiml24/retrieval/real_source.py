@@ -140,11 +140,14 @@ def _candidate(record: dict[str, object], root: Path) -> CandidatePassage:
             published_at=published_at,
             timezone_ambiguous=bool(record.get("timezone_ambiguous", False)),
             potentially_outdated=record.get("temporal_relevance_status")
-            == "historical_deadline_passed",
+            in {"historical_deadline_passed", "historical_only", "applicability_unknown"},
             temporal_notice=(
                 "The application deadline in this release was superseded; "
                 "do not use it as current guidance."
                 if record.get("temporal_relevance_status") == "historical_deadline_passed"
+                else "This source is historical or its current applicability is unconfirmed."
+                if record.get("temporal_relevance_status")
+                in {"historical_only", "applicability_unknown"}
                 else None
             ),
             document_id=str(record["document_id"]),

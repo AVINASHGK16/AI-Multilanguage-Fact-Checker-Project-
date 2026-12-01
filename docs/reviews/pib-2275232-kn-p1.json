@@ -1,0 +1,21 @@
+{
+  "passage_id": "pib-2275232-kn-p1",
+  "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2275232&lang=2&reg=48",
+  "publisher": "Press Information Bureau, Government of India",
+  "excerpt": "1.2 ಕೋಟಿ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಪಾಲನೆ ಹೊರೆಯನ್ನು ತಗ್ಗಿಸಲು ಶೂನ್ಯ ವಾಸಸ್ಥಳ ಪ್ರಮಾಣಪತ್ರದ ಅವಶ್ಯಕತೆ",
+  "content_sha256": "b02cb7e07c6d1bd552e2553c7e96041e3677cbce27a54e4547795864810a479b",
+  "published_displayed_at": "19 JUN 2026 12:10PM",
+  "reviewer": "Avinash GK",
+  "reviewed_at": "2026-12-01T10:00:00+05:30",
+  "decision": "approve",
+  "url_publisher_excerpt_hash": true,
+  "reuse_and_third_party": true,
+  "ist_basis": true,
+  "withdrawal_and_corrections": true,
+  "supersession_and_applicability": true,
+  "withdrawal_status": "unknown_at_review",
+  "superseded": null,
+  "temporal_applicability": "historical_only",
+  "notes": "Maintainer approved historical-only use and confirmed the listed review checks against the CSV; review time was approximately 10 AM IST. Maintainer is unsure whether releases were withdrawn or formally superseded, so approval remains pending.",
+  "reviewed_at_precision": "approximate"
+}

@@ -154,6 +154,7 @@ class ClaimProcessResponse(WorkbenchModel):
     retrieved_passages: list[RetrievedPassageResponse]
     evidence_assessments: list[EvidenceAssessmentResponse]
     nli_invocations: list[NLIInvocationResponse]
+    relevance_decisions: list[dict[str, str]]
     blocking_reasons: list[str]
 
 
@@ -471,6 +472,10 @@ def _claim_process_response(result: ProcessingResult) -> ClaimProcessResponse:
                 provenance_verification=item.provenance_verification,
             )
             for item in result.evidence_assessments
+        ],
+        relevance_decisions=[
+            {"passage_id": passage_id, "status": status.value}
+            for passage_id, status in result.relevance_decisions
         ],
         nli_invocations=[
             NLIInvocationResponse(

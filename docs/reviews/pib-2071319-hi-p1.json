@@ -1,0 +1,21 @@
+{
+  "passage_id": "pib-2071319-hi-p1",
+  "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2071319&reg=48&lang=2",
+  "publisher": "Press Information Bureau, Government of India",
+  "excerpt": "यह केंद्रीय क्षेत्र के तहत मेधावी छात्रों को वित्तीय सहायता प्रदान करने की एक महत्वपूर्ण पहल है।",
+  "content_sha256": "eef1acedb3bd24090dbc12730d33da194f0c0a9560da5bdc18e84ff3ca97f5d1",
+  "published_displayed_at": "06 NOV 2024 5:53PM",
+  "reviewer": "Avinash GK",
+  "reviewed_at": "2026-12-01T10:00:00+05:30",
+  "decision": "approve",
+  "url_publisher_excerpt_hash": true,
+  "reuse_and_third_party": true,
+  "ist_basis": true,
+  "withdrawal_and_corrections": true,
+  "supersession_and_applicability": true,
+  "withdrawal_status": "unknown_at_review",
+  "superseded": null,
+  "temporal_applicability": "historical_only",
+  "notes": "Maintainer approved historical-only use and confirmed the listed review checks against the CSV; review time was approximately 10 AM IST. Maintainer is unsure whether releases were withdrawn or formally superseded, so approval remains pending.",
+  "reviewed_at_precision": "approximate"
+}

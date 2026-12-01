@@ -175,7 +175,9 @@ def test_claim_processing_exposes_test_only_admitted_passage_without_a_verdict()
     assert body["retrieved_passages"][0]["coordinate_system"] == "retained_excerpt_characters"
     assert body["evidence_assessments"][0]["provenance_verification"] == "verified"
     assert body["evidence_assessments"][0]["readiness"] == "eligible_for_further_evaluation"
-    assert body["processing_status"] == "nli_unavailable"
+    assert body["processing_status"] == "insufficient_relevant_evidence"
+    assert body["relevance_decisions"][0]["status"] == "relevance_uncertain"
+    assert not body["nli_invocations"]
     assert "verdict" not in body
 
 

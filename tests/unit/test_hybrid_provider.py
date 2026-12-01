@@ -9,6 +9,16 @@ from aiml24.retrieval.hybrid_provider import PIBHybridProvider
 from aiml24.retrieval.semantic import ModelUnavailableError
 
 
+@pytest.fixture(autouse=True)
+def stub_relevance_for_handoff_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    from aiml24.orchestration.relevance import RelevanceStatus
+
+    monkeypatch.setattr(
+        "aiml24.orchestration.synchronous.assess_relevance",
+        lambda *args: RelevanceStatus.RELEVANT_CANDIDATE,
+    )
+
+
 class Encoder:
     def encode(self, text: str) -> tuple[float, ...]:
         return (1.0,) + (0.0,) * 383
