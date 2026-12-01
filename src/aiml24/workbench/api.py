@@ -83,6 +83,7 @@ class ClaimIntakeRequest(WorkbenchModel):
 
 class ClaimProcessRequest(ClaimIntakeRequest):
     retrieval_mode: RetrievalMode = RetrievalMode.REAL_SOURCE
+    claim_language: LanguageCode = LanguageCode.UNKNOWN
 
 
 class NLISandboxRequest(WorkbenchModel):
@@ -346,7 +347,9 @@ def create_app(
     @app.post("/api/v1/claims/process", response_model=ClaimProcessResponse)
     def process_claim(request: ClaimProcessRequest) -> ClaimProcessResponse:
         acknowledgement = acknowledge_explicit_claim(request.statement)
-        result = claim_coordinator.process(acknowledgement, request.retrieval_mode)
+        result = claim_coordinator.process(
+            acknowledgement, request.retrieval_mode, claim_language=request.claim_language
+        )
         return _claim_process_response(result)
 
     @app.post("/api/v1/experiments/nli-sandbox", response_model=NLISandboxResponse)
