@@ -117,3 +117,10 @@ body{background:radial-gradient(circle at 8% 4%,#e8fbff 0,transparent 21%),radia
 .source-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #eeeef6;padding-top:13px;margin-top:13px;font-size:.77rem;color:#7b859a}
 .source-footer a{font-weight:800;color:#5943cb;text-decoration:none!important}.source-footer a:hover{text-decoration:underline!important}
 @media(max-width:620px){.result-summary,.evidence-list{padding:16px}.result-badge{font-size:.9rem}.source-card{padding:13px}.source-header{align-items:flex-start}.evidence-heading{align-items:flex-start}.research-only{font-size:.6rem}}
+
+/* Explicit claim language: selects NLI claim metadata, never silently translates text. */
+.language-selector-row{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin-top:15px}
+.language-selector-row label{display:grid;gap:6px;font-size:.79rem;font-weight:780;color:#354063}
+.language-selector-row select{min-width:190px;height:41px;border:1px solid #d9d5f1;background:white;color:#273252;border-radius:9px;padding:7px 10px}
+.language-selector-row>span{color:#68718b;font-size:.76rem;line-height:1.55;padding-bottom:7px}
+@media(max-width:620px){.language-selector-row{align-items:stretch}.language-selector-row label,.language-selector-row select{width:100%}}
