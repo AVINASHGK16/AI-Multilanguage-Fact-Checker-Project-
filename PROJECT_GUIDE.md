@@ -1,5 +1,8 @@
 # AIML-24 Project Guide
 
+RAG-7 adds a [multilingual retrieval review packet and evaluation protocol](docs/experiments/rag-7-multilingual-evaluation.md).
+It contains no independently reviewed retrieval benchmark and does not establish an abstention policy.
+
 ## What this project is for
 
 AIML-24 is the foundation for a fact-checking system that is designed to work with Kannada,
