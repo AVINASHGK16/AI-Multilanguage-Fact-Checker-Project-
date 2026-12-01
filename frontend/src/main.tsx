@@ -106,13 +106,14 @@ function ClaimIntake() {
 
 
 const EXAMPLE_CLAIMS = [
-  { language: "English", label: "NMMSS scholarship", text: "The National Means-cum-Merit Scholarship Scheme (NMMSS) provides an annual scholarship of ₹12,000 to eligible students." },
-  { language: "हिन्दी", label: "PM Vidyalaxmi", text: "पीएम विद्यालक्ष्मी योजना मेधावी छात्रों को वित्तीय सहायता प्रदान करती है।" },
-  { language: "ಕನ್ನಡ", label: "NMMSS scholarship", text: "NMMSS ಯೋಜನೆಯಡಿ ಅರ್ಹ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ವರ್ಷಕ್ಕೆ ₹12,000 ವಿದ್ಯಾರ್ಥಿವೇತನ ನೀಡಲಾಗುತ್ತದೆ." },
+  { language: "English", code: "en", label: "NMMSS scholarship", text: "The National Means-cum-Merit Scholarship Scheme (NMMSS) provides an annual scholarship of ₹12,000 to eligible students." },
+  { language: "हिन्दी", code: "hi", label: "PM Vidyalaxmi", text: "पीएम विद्यालक्ष्मी योजना मेधावी छात्रों को वित्तीय सहायता प्रदान करती है।" },
+  { language: "ಕನ್ನಡ", code: "kn", label: "NMMSS scholarship", text: "NMMSS ಯೋಜನೆಯಡಿ ಅರ್ಹ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ವರ್ಷಕ್ಕೆ ₹12,000 ವಿದ್ಯಾರ್ಥಿವೇತನ ನೀಡಲಾಗುತ್ತದೆ." },
 ] as const;
 
 function ClaimAnalysis() {
   const [statement, setStatement] = useState<string>(EXAMPLE_CLAIMS[0].text);
+  const [claimLanguage, setClaimLanguage] = useState<"en" | "hi" | "kn" | "und">("en");
   const [result, setResult] = useState<Json | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -121,7 +122,7 @@ function ClaimAnalysis() {
     const { id, signal } = request.begin();
     setLoading(true); setError(null); setResult(null);
     try {
-      const answer = await postJson(API + "/v1/claims/process", { statement, retrieval_mode: "real_source" }, signal);
+      const answer = await postJson(API + "/v1/claims/process", { statement, retrieval_mode: "real_source", claim_language: claimLanguage }, signal);
       if (!request.current(id)) return;
       if (!answer.response.ok) { setError("Analysis temporarily unavailable. Please try again."); return; }
       setResult(answer.body);
@@ -136,8 +137,9 @@ function ClaimAnalysis() {
       <div className="composer-title"><span className="composer-icon" aria-hidden="true">✎</span><div><h2>Check a claim</h2><p>Enter a statement to compare it with admitted source evidence.</p></div></div>
       <label className="visually-hidden" htmlFor="process-claim">Your claim</label>
       <textarea id="process-claim" value={statement} onChange={(event) => { setStatement(event.target.value); setResult(null); setError(null); }} maxLength={MAX_CLAIM_CHARS} placeholder="Enter a claim in Kannada, Hindi or English…" disabled={loading} />
+      <div className="language-selector-row"><label htmlFor="claim-language">Claim language <select id="claim-language" value={claimLanguage} disabled={loading} onChange={(event) => { setClaimLanguage(event.target.value as "en" | "hi" | "kn" | "und"); setResult(null); }}><option value="en">English</option><option value="hi">हिन्दी · Hindi</option><option value="kn">ಕನ್ನಡ · Kannada</option><option value="und">Unknown / mixed</option></select></label><span>Explicit language hint for NLI; this is not automatic language detection.</span></div>
       <div className="composer-bottom"><div className="composer-helper"><span>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters</span><span className="exact-text-note">Original text stays unchanged</span></div><button className="primary-action" onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing evidence…" : "✦ Analyze claim →"}</button></div>
-      <div className="examples-row" aria-label="Try an example"><span>Try an example:</span>{EXAMPLE_CLAIMS.map(example => <button type="button" key={example.language} disabled={loading} onClick={() => {setStatement(example.text); setResult(null); setError(null);}}>{example.language} <span>· {example.label}</span></button>)}</div>
+      <div className="examples-row" aria-label="Try an example"><span>Try an example:</span>{EXAMPLE_CLAIMS.map(example => <button type="button" key={example.language} disabled={loading} onClick={() => {setStatement(example.text); setClaimLanguage(example.code); setResult(null); setError(null);}}>{example.language} <span>· {example.label}</span></button>)}</div>
     </section>
     <section className="pipeline-card" aria-label="Analysis process">
       <div className="pipeline-caption"><div><span className="pipeline-symbol" aria-hidden="true">✧</span><div><strong>How evidence is assessed</strong><p>{loading ? "Processing your claim with the configured local models…" : result ? "Response received. Review the evidence and its limitations below." : "Each stage uses real backend results; no conclusion is generated in advance."}</p></div></div><span className="process-state">{loading ? "Processing" : result ? "Response received" : "Ready to analyze"}</span></div>

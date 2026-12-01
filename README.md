@@ -30,3 +30,17 @@ and capture configuration. There is no database, translation, LLM or production 
 Start with [PROJECT_GUIDE.md](PROJECT_GUIDE.md) for an accessible project overview,
 [DECISION_LOG.md](DECISION_LOG.md) for decision rationale, and
 [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md) for verified completed work.
+
+## Multilingual NLI experiments
+
+The claim processing API accepts an explicit optional `claim_language` value:
+`"en"`, `"hi"`, `"kn"`, or `"und"`. The React claim checker includes a language
+selector; the language value is forwarded to the NLI adapter without translating or
+altering the original text. Absence of an explicit hint remains unknown, not automatically English.
+
+See [the local training and evaluation guide](training/multilingual_nli/README.md) for
+CUDA-only LoRA training, checksum-verified pretrained artifacts, English/Hindi/Kannada
+per-language evaluation, data split safeguards and real-model smoke commands.
+Only the training/evaluation **tools** are in the repository; no new LoRA adapter
+or measured multilingual accuracy is being claimed. The source corpus remains
+limited by the existing human-admission checks.
