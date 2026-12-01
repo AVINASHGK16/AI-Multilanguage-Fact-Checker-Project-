@@ -38,7 +38,11 @@ def read_records(path: Path, split: str) -> list[dict[str, str]]:
         if row.get("review_status") != "accepted" and row.get("dataset_type") != "translated_pilot":
             raise ValueError(f"Line {line_number}: review not accepted or pilot type not declared")
         seen.add(row["id"])
-        records.append({key: str(row[key]) for key in fields})
+        records.append({
+            **{key: str(row[key]) for key in fields},
+            "dataset_type": str(row.get("dataset_type", "reviewed")),
+            "review_status": str(row.get("review_status", "")),
+        })
     if not records:
         raise ValueError(f"No records in {path}")
     return records
