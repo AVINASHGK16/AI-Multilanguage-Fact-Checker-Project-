@@ -42,6 +42,7 @@ from aiml24.retrieval.hybrid_provider import PIBHybridProvider
 from aiml24.retrieval.prototype import retrieve
 from aiml24.retrieval.real_source import M3E2RealSourceProvider
 from aiml24.retrieval.semantic import LocalE5Encoder
+from aiml24.workbench.static import attach_frontend
 
 MAX_INPUT_CHARS = 10_000
 MAX_CLAIM_CHARS = 5_000
@@ -385,6 +386,10 @@ def create_app(
             "limitations": "Synthetic corpus only; retrieval scores are not truth confidence.",
             "results": [hit.__dict__ for hit in hits],
         }
+
+    frontend_directory = os.getenv("AIML24_FRONTEND_DIST")
+    if frontend_directory:
+        attach_frontend(app, Path(frontend_directory))
 
     return app
 
