@@ -41,7 +41,10 @@ def write(path, records):
 
 def test_read_all_three_languages_preserves_unicode_and_hash(tmp_path):
     path = tmp_path / "dev.jsonl"
-    rows = [record(f"case-{i}", code, "validation", f"family-{i}") for i, code in enumerate(("en", "hi", "kn"))]
+    rows = [
+        record(f"case-{i}", code, "validation", f"family-{i}")
+        for i, code in enumerate(("en", "hi", "kn"))
+    ]
     write(path, rows)
     actual = read_records(path, "validation")
     assert [r["language"] for r in actual] == ["en", "hi", "kn"]
@@ -91,10 +94,14 @@ def test_cross_split_source_family_and_pair_leakage_rejected(tmp_path):
     write(train_path, [train])
     write(validation_path, [record("val", "hi", "validation", "same-family")])
     with pytest.raises(ValueError, match="Family"):
-        validate_disjoint(read_records(train_path, "train"), read_records(validation_path, "validation"))
+        validate_disjoint(
+            read_records(train_path, "train"), read_records(validation_path, "validation")
+        )
     write(validation_path, [record("val", "en", "validation", "other-family")])
     with pytest.raises(ValueError, match="Identical"):
-        validate_disjoint(read_records(train_path, "train"), read_records(validation_path, "validation"))
+        validate_disjoint(
+            read_records(train_path, "train"), read_records(validation_path, "validation")
+        )
 
 
 def test_per_language_metrics_are_computed_from_predictions_only():
