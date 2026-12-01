@@ -1,34 +1,30 @@
-"""Serve the built React SPA from FastAPI after all API routes are registered."""
+"""Opt-in deployment of the compiled frontend alongside the FastAPI API."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from starlette.requests import Request
 from starlette.responses import Response
 
 
 class SPAStaticFiles(StaticFiles):
-    """Fall back to index.html for browser routes, never for missing API or assets."""
+    """SPA routing for extensionless UI paths; never turn missing APIs into HTML."""
 
     async def get_response(self, path: str, scope: dict[str, object]) -> Response:
-        if path.startswith("api/") or path == "api":
+        if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API route not found")
-        response = await super().get_response(path, scope)
-        if response.status_code == 404 and not Path(path).suffix and not path.startswith("assets/"):
+        try:
+            return await super().get_response(path, scope)
+        except HTTPException as error:
+            if error.status_code != 404 or Path(path).suffix or path.startswith("assets/"):
+                raise
             return await super().get_response("index.html", scope)
-        return response
 
 
-def attach_frontend(app: object, directory: Path) -> None:
-    """Optional production-only static mount; reject incomplete image builds."""
+def attach_frontend(app: FastAPI, directory: Path) -> None:
+    """Mount the built frontend last, with no fabricated model or evidence data."""
     if not directory.is_dir() or not (directory / "index.html").is_file():
         raise RuntimeError("Configured frontend build is missing index.html")
-    # Starlette mounts are ordered. The SPA must be added after every API route.
-    from fastapi import FastAPI
-
-    if not isinstance(app, FastAPI):
-        raise TypeError("Expected FastAPI application")
     app.mount("/", SPAStaticFiles(directory=str(directory), html=True), name="frontend")
