@@ -1,5 +1,6 @@
 """Offline validation of multilingual NLI training/evaluation plumbing."""
 
+import hashlib
 import json
 
 import pytest
@@ -10,6 +11,7 @@ from training.multilingual_nli.data import (
     read_records,
     sha256,
     validate_disjoint,
+    verify_model_snapshot,
 )
 
 
@@ -125,3 +127,26 @@ def test_empty_and_unknown_predictions_are_rejected():
         classification_metrics([])
     with pytest.raises(ValueError):
         classification_metrics([{"label": "entailment", "prediction": "unknown", "language": "hi"}])
+
+
+def test_model_snapshot_hashes_are_validated_and_tampering_fails(tmp_path):
+    artifacts = (
+        "config.json", "model.safetensors", "spm.model", "tokenizer.json",
+        "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
+    )
+    model = tmp_path / "model"
+    model.mkdir()
+    hashes = {}
+    for name in artifacts:
+        data = ("test-only-" + name).encode("utf-8")
+        (model / name).write_bytes(data)
+        hashes[name] = hashlib.sha256(data).hexdigest()
+    manifest = tmp_path / "checksums.json"
+    manifest.write_text(json.dumps({"sha256": hashes}), encoding="utf-8")
+    verify_model_snapshot(model, manifest)
+    (model / "model.safetensors").write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        verify_model_snapshot(model, manifest)
+    (model / "model.safetensors").unlink()
+    with pytest.raises(ValueError, match="Missing"):
+        verify_model_snapshot(model, manifest)
