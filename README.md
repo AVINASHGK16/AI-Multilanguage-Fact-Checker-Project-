@@ -18,9 +18,14 @@ uv run pytest
 
 Copy `.env.example` to `.env` only when local configuration is needed. Do not commit `.env`.
 
-Phase F1 deliberately contains contracts, fixtures, documentation, and empty module boundaries
-only. It does not include models, translation, retrieval, a database, autonomous agents, or a
-deployment target.
+The local React/FastAPI workbench includes experimental fastText sentence-level language ID,
+BM25 and multilingual E5 retrieval, reciprocal-rank fusion, source admission and temporal
+assessment, and optional mDeBERTa evidence-level NLI. Synthetic experiments and a small,
+human-reviewed PIB pilot have been demonstrated locally. None establishes fact-checking accuracy;
+the application produces no truth verdict. No model is downloaded at runtime.
+
+See [local setup and research limitations](docs/experiments/rag-6-readiness.md) for explicit model
+and capture configuration. There is no database, translation, LLM or production deployment.
 
 Start with [PROJECT_GUIDE.md](PROJECT_GUIDE.md) for an accessible project overview,
 [DECISION_LOG.md](DECISION_LOG.md) for decision rationale, and

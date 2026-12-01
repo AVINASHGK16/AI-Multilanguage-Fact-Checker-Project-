@@ -76,6 +76,10 @@ class CandidatePassage:
     language: LanguageCode = LanguageCode.UNKNOWN
     bm25_rank: int | None = None
     semantic_rank: int | None = None
+    parent_passage_id: str | None = None
+    start_char: int | None = None
+    end_char: int | None = None
+    excerpt_sha256: str | None = None
 
 
 @dataclass(frozen=True)
