@@ -25,8 +25,7 @@ def main() -> None:
     validate_disjoint(train, validation)
     # Translated benchmark source families are not independently established.
     if any(
-        '"dataset_type": "translated_pilot"' in path.read_text(encoding="utf-8")
-        for path in (args.train, args.validation)
+        row["dataset_type"] == "translated_pilot" for row in train + validation
     ) and not args.acknowledge_translated_pilot_risk:
         raise SystemExit("Translated pilot data requires explicit risk acknowledgment")
     if not args.model.is_dir() or not (args.model / "config.json").is_file():
@@ -52,7 +51,11 @@ def main() -> None:
         args.model, local_files_only=True, trust_remote_code=False
     )
     model = AutoModelForSequenceClassification.from_pretrained(
-        args.model, local_files_only=True, trust_remote_code=False, use_safetensors=True
+        args.model,
+        local_files_only=True,
+        trust_remote_code=False,
+        use_safetensors=True,
+        torch_dtype=torch.float16,
     )
     if [model.config.id2label.get(i) for i in range(3)] != list(LABELS):
         raise SystemExit("Unrecognized base checkpoint label order; expected entailment/neutral/contradiction")
