@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -81,17 +82,69 @@ def validate_disjoint(train: list[dict[str, str]], validation: list[dict[str, st
     families_validation = {row["family_id"] for row in validation}
     if families_train & families_validation:
         raise ValueError("Family IDs overlap between training and validation")
-    pairs_train = {
-        (row["premise"].casefold().strip(), row["hypothesis"].casefold().strip()) for row in train
-    }
-    pairs_validation = {
-        (row["premise"].casefold().strip(), row["hypothesis"].casefold().strip())
-        for row in validation
-    }
+    pairs_train = {_normalized_pair(row["premise"], row["hypothesis"]) for row in train}
+    pairs_validation = {_normalized_pair(row["premise"], row["hypothesis"]) for row in validation}
     if pairs_train & pairs_validation:
         raise ValueError("Identical premise/hypothesis pairs cross splits")
     if {row["id"] for row in train} & {row["id"] for row in validation}:
         raise ValueError("Record IDs overlap between splits")
+
+
+FROZEN_M5_E2_SHA256 = "f187046e4305515bb3f5f471998f3c6df3e0d220162b973613cdbbf34326a070"
+
+
+def _normalized_pair(premise: str, hypothesis: str) -> tuple[str, str]:
+    def normalize(value: str) -> str:
+        return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+    return normalize(premise), normalize(hypothesis)
+
+
+def validate_frozen_separation(
+    train: list[dict[str, str]],
+    validation: list[dict[str, str]],
+    frozen_path: Path,
+    *,
+    expected_sha256: str = FROZEN_M5_E2_SHA256,
+    expected_count: int = 900,
+) -> None:
+    """Reject known overlap; passing does not prove translated-family independence."""
+    if not frozen_path.is_file() or sha256(frozen_path) != expected_sha256:
+        raise ValueError("Frozen M5-E2 fixture missing or SHA-256 mismatch")
+    rows = [
+        json.loads(line)
+        for line in frozen_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    if len(rows) != expected_count:
+        raise ValueError("Frozen M5-E2 fixture has an unexpected record count")
+    ids: set[str] = set()
+    groups: set[str] = set()
+    pairs: set[tuple[str, str]] = set()
+    for row in rows:
+        if not isinstance(row, dict) or any(
+            not isinstance(row.get(key), str) or not row[key].strip()
+            for key in ("id", "source_group_id", "exact_evidence_passage", "original_claim")
+        ):
+            raise ValueError("Frozen M5-E2 record lacks required identity or text")
+        if row["id"] in ids:
+            raise ValueError("Frozen M5-E2 contains duplicate record IDs")
+        ids.add(row["id"])
+        groups.add(row["source_group_id"])
+        pairs.add(_normalized_pair(row["exact_evidence_passage"], row["original_claim"]))
+    for row in train + validation:
+        if row["id"] in ids or row["family_id"] in groups:
+            raise ValueError("Training or validation identity overlaps frozen test")
+        if _normalized_pair(row["premise"], row["hypothesis"]) in pairs:
+            raise ValueError("Training or validation text overlaps frozen test")
+
+
+def require_verified_provenance() -> None:
+    """Training is disabled until independent source-family and rights review is implemented."""
+    raise ValueError(
+        "Training blocked: independently verified source-family mapping, dataset rights, "
+        "and approved English data are not yet established"
+    )
 
 
 def classification_metrics(rows: list[dict[str, str]]) -> dict[str, Any]:

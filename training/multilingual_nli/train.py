@@ -8,13 +8,22 @@ import platform
 from datetime import UTC, datetime
 from pathlib import Path
 
-from data import LABELS, read_records, sha256, validate_disjoint, verify_model_snapshot
+from data import (
+    LABELS,
+    read_records,
+    require_verified_provenance,
+    sha256,
+    validate_disjoint,
+    validate_frozen_separation,
+    verify_model_snapshot,
+)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train", required=True, type=Path)
     parser.add_argument("--validation", required=True, type=Path)
+    parser.add_argument("--frozen-test", required=True, type=Path)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument(
         "--model-checksums",
@@ -28,6 +37,8 @@ def main() -> None:
     train = read_records(args.train, "train")
     validation = read_records(args.validation, "validation")
     validate_disjoint(train, validation)
+    validate_frozen_separation(train, validation, args.frozen_test)
+    require_verified_provenance()
     # Translated benchmark source families are not independently established.
     if (
         any(row["dataset_type"] == "translated_pilot" for row in train + validation)

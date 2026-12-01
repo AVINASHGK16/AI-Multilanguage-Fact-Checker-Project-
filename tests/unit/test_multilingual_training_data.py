@@ -155,3 +155,83 @@ def test_model_snapshot_hashes_are_validated_and_tampering_fails(tmp_path):
     (model / "model.safetensors").unlink()
     with pytest.raises(ValueError, match="Missing"):
         verify_model_snapshot(model, manifest)
+
+
+def test_frozen_separation_rejects_tampered_and_known_overlaps(tmp_path):
+    from training.multilingual_nli.data import validate_frozen_separation
+
+    fixture = tmp_path / "frozen.jsonl"
+    fixture.write_text(
+        json.dumps(
+            {
+                "id": "frozen-id",
+                "source_group_id": "frozen-family",
+                "exact_evidence_passage": "Ａ   claim",
+                "original_claim": "Hypothesis",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    digest = sha256(fixture)
+    train = record("train", "en", "train", "train-family")
+    validation = record("validation", "hi", "validation", "validation-family")
+    validate_frozen_separation(
+        [train], [validation], fixture, expected_sha256=digest, expected_count=1
+    )
+    for changed in (
+        {**train, "id": "frozen-id"},
+        {**train, "family_id": "frozen-family"},
+        {**train, "premise": "a claim", "hypothesis": " HYPOTHESIS "},
+    ):
+        with pytest.raises(ValueError, match="overlaps frozen test"):
+            validate_frozen_separation(
+                [changed], [validation], fixture, expected_sha256=digest, expected_count=1
+            )
+    with pytest.raises(ValueError, match="SHA-256"):
+        validate_frozen_separation(
+            [train], [validation], fixture, expected_sha256="0" * 64, expected_count=1
+        )
+    with pytest.raises(ValueError, match="record count"):
+        validate_frozen_separation(
+            [train], [validation], fixture, expected_sha256=digest, expected_count=900
+        )
+    with pytest.raises(ValueError, match="missing or SHA-256"):
+        validate_frozen_separation(
+            [train], [validation], tmp_path / "missing", expected_sha256=digest, expected_count=1
+        )
+
+
+def test_frozen_overlap_in_validation_is_rejected(tmp_path):
+    from training.multilingual_nli.data import validate_frozen_separation
+
+    fixture = tmp_path / "frozen.jsonl"
+    fixture.write_text(
+        json.dumps(
+            {
+                "id": "frozen-id",
+                "source_group_id": "frozen-family",
+                "exact_evidence_passage": "Evidence",
+                "original_claim": "Claim",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    train = record("train", "en", "train", "train-family")
+    validation = {
+        **record("val", "hi", "validation", "val-family"),
+        "premise": "evidence",
+        "hypothesis": "claim",
+    }
+    with pytest.raises(ValueError, match="text overlaps"):
+        validate_frozen_separation(
+            [train], [validation], fixture, expected_sha256=sha256(fixture), expected_count=1
+        )
+
+
+def test_unresolved_provenance_blocks_training_unconditionally():
+    from training.multilingual_nli.data import require_verified_provenance
+
+    with pytest.raises(ValueError, match="Training blocked"):
+        require_verified_provenance()

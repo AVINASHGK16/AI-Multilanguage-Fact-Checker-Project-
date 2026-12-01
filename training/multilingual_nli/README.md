@@ -4,6 +4,15 @@ This directory provides a **local research environment** for the existing mDeBER
 NLI stage. It does **not** independently train a fact-verdict classifier, admit PIB sources, prove
 multilingual retrieval relevance, or assign true/false labels.
 
+## Training is currently blocked
+
+The trainer requires `--frozen-test` pointing to the unmodified 900-row M5-E2 fixture;
+its SHA-256 and count, IDs, group IDs and normalized exact text are checked before model loading.
+These checks do not identify all translated or paraphrased overlaps. Training then stops
+unconditionally: independent source-family verification and rights clearance are not yet available.
+The risk acknowledgment flag cannot bypass this block. Do not run the trainer for smoke or full training
+until those requirements are implemented and actually verified. See `data-provenance-review.md`.
+
 ## 1. Required environment
 
 Use Python 3.12 and a compatible CUDA-capable NVIDIA computer for training. Create a fresh
@@ -55,16 +64,16 @@ cross-language source-family uncertainty or upstream pretraining contamination.
 Files with personal data, raw dataset files, weights and training outputs must remain local
 and uncommitted. Add them to your local ignore rules.
 
-## 3. CUDA smoke → pilot training
+## 3. CUDA smoke → pilot training (blocked pending review)
 
 ```powershell
-& $python training\multilingual_nli\train.py --train "C:\data\aiml24\train.jsonl" --validation "C:\data\aiml24\validation.jsonl" --model "C:\models\mdeberta-verified" --output "C:\runs\aiml24-smoke" --smoke
+& $python training\multilingual_nli\train.py --train "C:\data\aiml24\train.jsonl" --validation "C:\data\aiml24\validation.jsonl" --frozen-test "C:\data\aiml24\m5_e2_frozen_xnli_indicxnli.jsonl" --model "C:\models\mdeberta-verified" --output "C:\runs\aiml24-smoke" --smoke
 ```
 
 Only after CUDA smoke is successful:
 
 ```powershell
-& $python training\multilingual_nli\train.py --train "C:\data\aiml24\train.jsonl" --validation "C:\data\aiml24\validation.jsonl" --model "C:\models\mdeberta-verified" --output "C:\runs\aiml24-pilot"
+& $python training\multilingual_nli\train.py --train "C:\data\aiml24\train.jsonl" --validation "C:\data\aiml24\validation.jsonl" --frozen-test "C:\data\aiml24\m5_e2_frozen_xnli_indicxnli.jsonl" --model "C:\models\mdeberta-verified" --output "C:\runs\aiml24-pilot"
 ```
 
 Add `--acknowledge-translated-pilot-risk` when appropriate. The smoke only verifies basic
