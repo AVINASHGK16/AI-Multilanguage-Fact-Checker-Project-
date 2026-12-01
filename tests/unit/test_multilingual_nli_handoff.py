@@ -48,9 +48,7 @@ def test_explicit_language_reaches_nli_without_mutation(
 
 
 @pytest.mark.parametrize("language", ["en", "hi", "kn", "und"])
-def test_api_passes_explicit_language_hint(
-    monkeypatch: pytest.MonkeyPatch, language: str
-) -> None:
+def test_api_passes_explicit_language_hint(monkeypatch: pytest.MonkeyPatch, language: str) -> None:
     coordinator = SynchronousClaimCoordinator()
     original = coordinator.process
     passed: list[LanguageCode] = []
@@ -85,9 +83,12 @@ def test_api_defaults_unknown_and_rejects_unrecognized_language(
     client = TestClient(create_app(coordinator=coordinator))
     assert client.post("/api/v1/claims/process", json={"statement": "A claim"}).status_code == 200
     assert passed == [LanguageCode.UNKNOWN]
-    assert client.post(
-        "/api/v1/claims/process", json={"statement": "A claim", "claim_language": "fr"}
-    ).status_code == 422
+    assert (
+        client.post(
+            "/api/v1/claims/process", json={"statement": "A claim", "claim_language": "fr"}
+        ).status_code
+        == 422
+    )
     assert len(passed) == 1
 
 
