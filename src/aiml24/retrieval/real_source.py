@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -47,11 +47,17 @@ class M3E2RealSourceProvider:
             return RetrievalBatch(self.mode, None, (), False, ("Invalid corpus manifest.",))
         records = payload["passages"]
         root = self.capture_root or self.manifest_path.parent
-        admitted = tuple(
-            candidate
-            for record in records
-            if _admitted(record) and (candidate := _validated_candidate(record, root)) is not None
-        )
+        try:
+            admitted = tuple(
+                replace(
+                    candidate, source=replace(candidate.source, manifest_path=self.manifest_path)
+                )
+                for record in records
+                if _admitted(record)
+                and (candidate := _validated_candidate(record, root)) is not None
+            )
+        except (TypeError, ValueError):
+            return RetrievalBatch(self.mode, None, (), False, ("Invalid corpus manifest.",))
         if not admitted:
             return RetrievalBatch(
                 self.mode,
@@ -96,6 +102,11 @@ def _validated_candidate(record: dict[str, object], root: Path) -> CandidatePass
     snapshot = record.get("snapshot_ref")
     digest = record.get("content_sha256")
     excerpt = record.get("excerpt")
+    if not all(
+        isinstance(record.get(key), str) and str(record[key]).strip()
+        for key in ("document_id", "title", "passage_id", "url", "publisher")
+    ):
+        return None
     if not all(isinstance(value, str) and value for value in (snapshot, digest, excerpt)):
         return None
     assert isinstance(snapshot, str) and isinstance(digest, str) and isinstance(excerpt, str)
@@ -106,12 +117,12 @@ def _validated_candidate(record: dict[str, object], root: Path) -> CandidatePass
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest or excerpt not in data.decode("utf-8"):
             return None
-        return _candidate(record)
+        return _candidate(record, root)
     except (OSError, UnicodeError, KeyError, ValueError, TypeError):
         return None
 
 
-def _candidate(record: dict[str, object]) -> CandidatePassage:
+def _candidate(record: dict[str, object], root: Path) -> CandidatePassage:
     excerpt = str(record["excerpt"])
     published_raw = record.get("published_at")
     published_at = (
@@ -136,10 +147,20 @@ def _candidate(record: dict[str, object]) -> CandidatePassage:
                 if record.get("temporal_relevance_status") == "historical_deadline_passed"
                 else None
             ),
+            document_id=str(record["document_id"]),
+            title=str(record["title"]),
+            capture_ref=str(record["snapshot_ref"]),
+            capture_sha256=str(record["content_sha256"]),
+            parent_excerpt_id=str(record["passage_id"]),
+            parent_excerpt_sha256=hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
+            capture_root=root,
         ),
         retrieval_method="BM25",
         retrieval_score=0.0,
         language=language,
+        start_char=0,
+        end_char=len(excerpt),
+        excerpt_sha256=hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
     )
 
 
@@ -167,9 +188,7 @@ def _rank(query: str, candidates: tuple[CandidatePassage, ...]) -> tuple[Candida
         if score > 0:
             scored.append((score, candidate))
     return tuple(
-        CandidatePassage(
-            item.passage_id, item.excerpt, item.source, item.retrieval_method, score, item.language
-        )
+        replace(item, retrieval_score=score)
         for score, item in sorted(scored, key=lambda pair: (-pair[0], pair[1].passage_id))[:3]
     )
 

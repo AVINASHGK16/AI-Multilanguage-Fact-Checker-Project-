@@ -33,7 +33,7 @@ class PIBHybridProvider:
             if not isinstance(payload, dict) or not isinstance(records, list):
                 raise ValueError("Invalid manifest")
             candidates = [
-                candidate
+                replace(candidate, source=replace(candidate.source, manifest_path=self.manifest))
                 for row in records
                 if _admitted(row)
                 and (candidate := _validated_candidate(row, self.capture_root)) is not None

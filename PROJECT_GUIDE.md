@@ -1,5 +1,8 @@
 # AIML-24 Project Guide
 
+RAG-8 adds [manifest-backed evidence provenance](docs/experiments/rag-8-evidence-provenance.md):
+retained-excerpt coordinates and hashes are rechecked before NLI. Hashes do not verify factual truth.
+
 RAG-7 adds a [multilingual retrieval review packet and evaluation protocol](docs/experiments/rag-7-multilingual-evaluation.md).
 It contains no independently reviewed retrieval benchmark and does not establish an abstention policy.
 

@@ -3,6 +3,8 @@
   "passages": [
     {
       "passage_id": "test-pib-001",
+      "document_id": "test-only-document-001",
+      "title": "Test-only source title",
       "excerpt": "The Ministry announced student assistance of ₹5000 for eligible applicants.",
       "recorded_excerpt": "The Ministry announced student assistance of ₹5000 for eligible applicants.",
       "url": "https://example.test/pib-001",

@@ -51,7 +51,13 @@ def test_overlap_must_progress() -> None:
         overlapping_windows(index, lambda s: len(offsets(s)) <= 2, offsets, 9)
 
 
-def test_test_only_overlap_handoff_uses_exact_attributed_slice() -> None:
+def test_test_only_overlap_handoff_uses_exact_attributed_slice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "aiml24.evidence_evaluation.provenance.verify_provenance",
+        lambda candidate: (True, "test-only stub"),
+    )
     text = "zero one two three four five six seven eight nine"
     doc = Document("test-only", text, "test://source", "test", "test", "en", None, "test-only")
     index = PassageIndex.build("test", (doc,))

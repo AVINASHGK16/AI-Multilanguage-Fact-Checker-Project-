@@ -24,6 +24,15 @@ from aiml24.orchestration.synchronous import (
 )
 
 
+@pytest.fixture(autouse=True)
+def stub_external_provenance(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Existing coordinator unit tests use a clearly test-only provider."""
+    monkeypatch.setattr(
+        "aiml24.evidence_evaluation.provenance.verify_provenance",
+        lambda candidate: (True, "test-only stub"),
+    )
+
+
 class FixedProvider:
     def __init__(self, mode: RetrievalMode, batch: RetrievalBatch) -> None:
         self.mode = mode
