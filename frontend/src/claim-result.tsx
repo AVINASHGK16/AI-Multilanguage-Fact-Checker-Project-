@@ -62,31 +62,46 @@ function safeSourceUrl(value: unknown): string | null {
   try { const url = new URL(value); return url.protocol === "https:" ? url.href : null; } catch { return null; }
 }
 
+
 export function ClaimResult({ result }: { result: Json }) {
   const display = presentClaimResult(result);
   const assessments = objects(result.evidence_assessments);
-  return <section className="result-stack" aria-label="Claim analysis result">
-    <section className="card"><div className="split"><h2>Result</h2><span className="status">{display.label}</span></div>
-      <h3>Claim</h3><p className="excerpt">{typeof result.original_claim === "string" ? result.original_claim : ""}</p>
-      <h3>Summary</h3><p>{display.summary}</p>
+  const decisions = objects(result.relevance_decisions);
+  const tone = display.label === "Evidence suggests support" ? "support"
+    : display.label === "Evidence suggests contradiction" || display.label === "Conflicting evidence" ? "caution"
+    : "uncertain";
+  return <section className="result-stack claim-results" aria-label="Claim analysis result">
+    <section className={"card result-summary result-tone-" + tone}>
+      <div className="result-section-title"><div className="result-section-icon" aria-hidden="true">✦</div><h2>Evidence analysis result</h2><span className="research-only">EXPERIMENTAL</span></div>
+      <div className="result-status-row"><span className={"result-badge result-badge-" + tone}>{display.label}</span><span className="result-caveat">Not a factual verdict</span></div>
+      <div className="result-explanation"><strong>What the evidence tells us</strong><p>{display.summary}</p></div>
+      <div className="submitted-claim"><span>YOUR CLAIM</span><p>{typeof result.original_claim === "string" ? result.original_claim : ""}</p></div>
     </section>
-    {display.passages.map((passage, index) => {
-      const assessment = assessments.find((item) => item.passage_id === passage.passage_id);
-      const outdated = assessment?.temporal_status === "potentially_outdated";
-      const notEligible = assessment?.readiness !== "eligible_for_further_evaluation";
-      const comparison = eligibleComparison(result, passage);
-      const url = safeSourceUrl(passage.source_url);
-      return <article className="card" key={typeof passage.passage_id === "string" ? passage.passage_id : index}>
-        <h2>Evidence excerpt</h2><p className="excerpt">{typeof passage.excerpt === "string" ? passage.excerpt : ""}</p>
-        {typeof passage.title === "string" && <p><strong>{passage.title}</strong></p>}
-        {typeof passage.publisher === "string" && <p>Source: {passage.publisher}</p>}
-        {url && <a href={url} target="_blank" rel="noopener noreferrer">View source</a>}
-        {!notEligible && comparison?.status === "completed" && comparison.relation === "contradiction" && <p>The experimental comparison suggests this excerpt may contradict the claim. This is not a factual verdict.</p>}
-        {!notEligible && comparison?.status === "completed" && comparison.relation === "entailment" && <p>The experimental comparison suggests this excerpt may support the claim. This is not a factual verdict.</p>}
-        {!notEligible && comparison?.status === "completed" && comparison.relation === "neutral" && <p>The experimental comparison could not determine a clear relationship from this excerpt.</p>}
-        {outdated ? <p className="notice warning">{typeof passage.temporal_notice === "string" && passage.temporal_notice.toLowerCase().includes("deadline") ? "This source contains an older deadline that was superseded. Do not use it as current guidance." : "This source is historical or may be outdated. It should not be used as current guidance without review."}</p>
-          : notEligible ? <p className="notice warning">This source needs further review before it can be used to assess the claim.</p> : null}
-      </article>;
-    })}
+    {display.passages.length > 0 && <section className="card evidence-list">
+      <div className="evidence-heading"><h2>Evidence &amp; source citations</h2><span>{display.passages.length} source {display.passages.length === 1 ? "passage" : "passages"}</span></div>
+      <p className="evidence-intro">Exact excerpts from the admitted source corpus. A citation is not proof that the passage is relevant or current.</p>
+      {display.passages.map((passage, index) => {
+        const assessment = assessments.find((item) => item.passage_id === passage.passage_id);
+        const decision = decisions.find((item) => item.passage_id === passage.passage_id);
+        const outdated = assessment?.temporal_status === "potentially_outdated";
+        const notEligible = assessment?.readiness !== "eligible_for_further_evaluation";
+        const relevanceUncertain = decision?.status !== "relevant_candidate";
+        const comparison = eligibleComparison(result, passage);
+        const url = safeSourceUrl(passage.source_url);
+        return <article className="source-card" key={typeof passage.passage_id === "string" ? passage.passage_id : index}>
+          <div className="source-header"><span className="source-number">SOURCE {index + 1}</span><span className={"source-state " + (outdated || notEligible || relevanceUncertain ? "held" : "candidate")}>{outdated ? "Historical source" : notEligible ? "Review required" : relevanceUncertain ? "Relevance unconfirmed" : "Eligible for comparison"}</span></div>
+          <h3>{typeof passage.title === "string" && passage.title ? passage.title : "Source excerpt"}</h3>
+          <p className="source-publisher">{typeof passage.publisher === "string" ? passage.publisher : "Publisher not supplied"}</p>
+          <div className="source-quote"><span aria-hidden="true">“</span><p className="excerpt">{typeof passage.excerpt === "string" ? passage.excerpt : ""}</p></div>
+          {!notEligible && comparison?.status === "completed" && comparison.relation === "contradiction" && <p className="source-insight">The experimental comparison suggests this excerpt may contradict the claim. This is not a factual verdict.</p>}
+          {!notEligible && comparison?.status === "completed" && comparison.relation === "entailment" && <p className="source-insight">The experimental comparison suggests this excerpt may support the claim. This is not a factual verdict.</p>}
+          {!notEligible && comparison?.status === "completed" && comparison.relation === "neutral" && <p className="source-insight">The experimental comparison could not determine a clear relationship from this excerpt.</p>}
+          {outdated ? <p className="notice warning source-warning">{typeof passage.temporal_notice === "string" && passage.temporal_notice.toLowerCase().includes("deadline") ? "This source contains an older deadline that was superseded. Do not use it as current guidance." : "This source is historical or may be outdated. It should not be used as current guidance without review."}</p>
+            : notEligible ? <p className="notice warning source-warning">This source needs further review before it can be used to assess the claim.</p>
+            : relevanceUncertain ? <p className="notice warning source-warning">This passage has not passed the topic-relevance check and was not used to establish support.</p> : null}
+          <div className="source-footer"><span>Original publication</span>{url ? <a href={url} target="_blank" rel="noopener noreferrer">View source ↗</a> : <span>Source link unavailable</span>}</div>
+        </article>;
+      })}
+    </section>}
   </section>;
 }
