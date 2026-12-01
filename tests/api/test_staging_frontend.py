@@ -8,10 +8,14 @@ from fastapi.testclient import TestClient
 from aiml24.workbench.api import create_app
 
 
-def test_built_frontend_served_without_masking_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_built_frontend_served_without_masking_api(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     site = tmp_path / "site"
     (site / "assets").mkdir(parents=True)
-    (site / "index.html").write_text("<!doctype html><title>AIML-24 staging</title>", encoding="utf-8")
+    (site / "index.html").write_text(
+        "<!doctype html><title>AIML-24 staging</title>", encoding="utf-8"
+    )
     (site / "assets" / "app.js").write_text("console.log('staging')", encoding="utf-8")
     monkeypatch.setenv("AIML24_FRONTEND_DIST", str(site))
     client = TestClient(create_app())
