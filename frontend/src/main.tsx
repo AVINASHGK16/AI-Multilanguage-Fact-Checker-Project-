@@ -15,24 +15,40 @@ function useLatestRequest() {
   return { begin, current: (id: number) => versions.current.isCurrent(id) };
 }
 
+type WorkspacePage = "overview" | "intake" | "claim-analysis" | "analysis" | "evidence";
+
 function App() {
-  const [active, setActive] = useState<"overview" | "intake" | "claim-analysis" | "analysis" | "evidence">("claim-analysis");
-  return <div className="shell">
-    <aside className="sidebar"><Brand /><Navigation active={active} onSelect={setActive} /></aside>
-    <main className="workspace"><div className="mobile-bar"><Brand /><Navigation active={active} onSelect={setActive} /></div>
-      {active === "overview" && <Overview onNavigate={setActive} />}
-      {active === "intake" && <ClaimIntake />}
-      {active === "claim-analysis" && <ClaimAnalysis />}
-      {active === "analysis" && <Analysis />}
-      {active === "evidence" && <EvidenceExplorer />}
-    </main>
+  const [active, setActive] = useState<WorkspacePage>("claim-analysis");
+  return <div className="app-frame">
+    <header className="topbar">
+      <Brand />
+      <nav className="top-links" aria-label="Main navigation">
+        <button className={active === "claim-analysis" ? "top-link active" : "top-link"} onClick={() => setActive("claim-analysis")}>Workspace</button>
+        <button className={active === "overview" ? "top-link active" : "top-link"} onClick={() => setActive("overview")}>How it works</button>
+        <button className={active === "evidence" ? "top-link active" : "top-link"} onClick={() => setActive("evidence")}>Retrieval lab</button>
+      </nav>
+      <div className="header-actions"><span className="research-pill"><span className="research-dot" /> Research preview</span><button className="header-cta" onClick={() => setActive("claim-analysis")}>✦ New check <span aria-hidden="true">→</span></button></div>
+    </header>
+    <div className="shell">
+      <aside className="sidebar"><Navigation active={active} onSelect={setActive} />
+        <div className="sidebar-note"><span className="sidebar-note-icon" aria-hidden="true">✧</span><strong>Evidence-first analysis</strong><p>Real sources. Transparent citations. No invented verdicts.</p><button onClick={() => setActive("overview")}>Explore the process →</button></div>
+      </aside>
+      <main className="workspace"><div className="mobile-bar"><Navigation active={active} onSelect={setActive} /></div>
+        {active === "overview" && <Overview onNavigate={setActive} />}
+        {active === "intake" && <ClaimIntake />}
+        {active === "claim-analysis" && <ClaimAnalysis />}
+        {active === "analysis" && <Analysis />}
+        {active === "evidence" && <EvidenceExplorer />}
+        <footer className="site-footer">AIML-24 · Experimental multilingual evidence analysis <span>Research prototype · Not an automated truth verdict</span></footer>
+      </main>
+    </div>
   </div>;
 }
 
-function Brand() { return <div className="brand"><span className="brand-mark" aria-hidden="true">A</span><div><b>AIML-24</b><small>Research workbench</small></div></div>; }
-function Navigation({ active, onSelect }: { active: string; onSelect: (value: "overview" | "intake" | "claim-analysis" | "analysis" | "evidence") => void }) {
-  const items: Array<["overview" | "intake" | "claim-analysis" | "analysis" | "evidence", string, string]> = [["overview", "Overview", "⌂"], ["intake", "Claim intake", "＋"], ["claim-analysis", "Claim analysis", "✓"], ["analysis", "Analysis", "◌"], ["evidence", "Evidence explorer", "⌕"]];
-  return <nav aria-label="Workbench sections">{items.map(([value, label, icon]) => <button key={value} className={active === value ? "nav-item active" : "nav-item"} onClick={() => onSelect(value)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav>;
+function Brand() { return <div className="brand"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 36" width="29" height="32"><path d="M16 1 29 6v11c0 8-5 14-13 18C8 31 3 25 3 17V6L16 1Z" fill="currentColor" /><path d="m10 18 4 4 9-10" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg></span><div><b>FactCheck <span>AI</span></b><small>AIML-24 · Multilingual research</small></div></div>; }
+function Navigation({ active, onSelect }: { active: WorkspacePage; onSelect: (value: WorkspacePage) => void }) {
+  const items: Array<[WorkspacePage, string, string]> = [["claim-analysis", "New check", "✦"], ["overview", "Dashboard", "▦"], ["intake", "Claim intake", "↗"], ["analysis", "Language lab", "◎"], ["evidence", "Retrieval lab", "◈"]];
+  return <nav aria-label="Workbench sections"><span className="side-label">WORKSPACE</span>{items.map(([value, label, icon]) => <button key={value} className={active === value ? "nav-item active" : "nav-item"} onClick={() => onSelect(value)} aria-current={active === value ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>;
 }
 function PageHeading({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) { return <header className="page-heading"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{children}</p></header>; }
 function Overview({ onNavigate }: { onNavigate: (value: "intake" | "claim-analysis" | "analysis" | "evidence") => void }) { return <>
