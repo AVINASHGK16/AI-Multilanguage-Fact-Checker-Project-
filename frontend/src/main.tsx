@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { messageForApiFailure, messageForNetworkFailure, postJson, resolveApiBaseUrl, type Json } from "./api";
 import { analysisRequest, canSubmitClaim, claimIsNonPersistent, FASTTEXT_SCORE_DISCLAIMER, languageAnalysisPresentation, MAX_ANALYSIS_CHARS, MAX_CLAIM_CHARS, RequestVersion, retrievalItems, retrievalRequest, syntheticWarning, type AnalysisKind } from "./workbench";
-import { ProvenanceDetails } from "./provenance";
+import { ClaimResult } from "./claim-result";
 import "./style.css";
 
 const API = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
@@ -16,7 +16,7 @@ function useLatestRequest() {
 }
 
 function App() {
-  const [active, setActive] = useState<"overview" | "intake" | "claim-analysis" | "analysis" | "evidence">("overview");
+  const [active, setActive] = useState<"overview" | "intake" | "claim-analysis" | "analysis" | "evidence">("claim-analysis");
   return <div className="shell">
     <aside className="sidebar"><Brand /><Navigation active={active} onSelect={setActive} /></aside>
     <main className="workspace"><div className="mobile-bar"><Brand /><Navigation active={active} onSelect={setActive} /></div>
@@ -56,43 +56,66 @@ function Capability({ title, status, copy, action }: { title: string; status: st
 function ClaimIntake() {
   const [statement, setStatement] = useState(""); const [result, setResult] = useState<Json | null>(null); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false); const request = useLatestRequest();
   const [analysis, setAnalysis] = useState<Json | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   async function submit() {
     const { id, signal } = request.begin();
     setLoading(true);
     setError(null);
     setResult(null);
     setAnalysis(null);
+    setAnalysisError(null);
+    let accepted = false;
     try {
       const receipt = await postJson(`${API}/v1/claims`, { statement }, signal);
       if (!request.current(id)) return;
       if (!receipt.response.ok) throw new Error(messageForApiFailure(receipt.response, receipt.body));
       setResult(receipt.body);
+      accepted = true;
       const spec = analysisRequest("fasttext", statement, "kn");
       const answer = await postJson(`${API}/experiments/${spec.path}`, spec.body, signal);
       if (!request.current(id)) return;
       if (!answer.response.ok) throw new Error(messageForApiFailure(answer.response, answer.body));
       setAnalysis(answer.body);
     } catch (caught) {
-      if (request.current(id) && !signal.aborted) setError(messageForNetworkFailure(caught));
+      if (request.current(id) && !signal.aborted) {
+        if (accepted) setAnalysisError("Language analysis is temporarily unavailable.");
+        else setError(messageForNetworkFailure(caught));
+      }
     } finally {
       if (request.current(id)) setLoading(false);
     }
   }
-  return <><PageHeading eyebrow="EXPLICIT USER SUBMISSION" title="Claim intake">Submit a statement to see its detected language and script details.</PageHeading><section className="card form-card"><label htmlFor="claim-text">Statement <span className="required">Required</span></label><textarea id="claim-text" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} placeholder="Enter a Kannada, Hindi, English, or mixed-language statement." /><div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters · exact text is sent unchanged</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing…" : "Submit and analyze"}</button></div></section><ApiState error={error} />{result && <section className="card success"><div className="split"><h2>Submission acknowledged</h2><span className="status ready">Accepted</span></div><dl className="details"><Detail label="Submission ID" value={result.submission_id} /><Detail label="Received (UTC)" value={result.received_at} /><Detail label="Status" value={result.status} /></dl><div className="quote"><small>Exact submitted statement</small><p>{String(result.raw_statement ?? "")}</p></div>{claimIsNonPersistent(result) && <section className="notice warning"><b>Not persisted</b><span>This acknowledgement is process-memory only. It does not create a durable queue, store a claim, or begin verification.</span></section>}<TechnicalDetails result={result} /></section>}{analysis && <AnalysisResult result={analysis} declaredLanguage={null} />}</>;
+  return <><PageHeading eyebrow="EXPLICIT USER SUBMISSION" title="Claim intake">Submit a statement to see its detected language and script details.</PageHeading><section className="card form-card"><label htmlFor="claim-text">Statement <span className="required">Required</span></label><textarea id="claim-text" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} placeholder="Enter a Kannada, Hindi, English, or mixed-language statement." /><div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters · exact text is sent unchanged</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing…" : "Submit and analyze"}</button></div></section><ApiState error={error} />{result && <section className="card success"><div className="split"><h2>Submission acknowledged</h2><span className="status ready">Accepted</span></div><dl className="details"><Detail label="Submission ID" value={result.submission_id} /><Detail label="Received (UTC)" value={result.received_at} /><Detail label="Status" value={result.status} /></dl><div className="quote"><small>Exact submitted statement</small><p>{String(result.raw_statement ?? "")}</p></div>{claimIsNonPersistent(result) && <section className="notice warning"><b>Not persisted</b><span>This acknowledgement is process-memory only. It does not create a durable queue, store a claim, or begin verification.</span></section>}<TechnicalDetails result={result} /></section>}{analysisError && <p>{analysisError}</p>}{analysis && <AnalysisResult result={analysis} declaredLanguage={null} />}</>;
 }
 
 function ClaimAnalysis() {
-  const [statement, setStatement] = useState("ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಯೋಜನೆ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಸಹಾಯ ನೀಡುತ್ತದೆ."); const [result, setResult] = useState<Json | null>(null); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false); const request = useLatestRequest();
-  async function submit() { const { id, signal } = request.begin(); setLoading(true); setError(null); setResult(null); try { const answer = await postJson(`${API}/v1/claims/process`, { statement, retrieval_mode: "real_source" }, signal); if (!request.current(id)) return; if (!answer.response.ok) { setError(messageForApiFailure(answer.response, answer.body)); return; } setResult(answer.body); } catch (caught) { if (!request.current(id) || (caught instanceof DOMException && caught.name === "AbortError")) return; setError(messageForNetworkFailure(caught)); } finally { if (request.current(id)) setLoading(false); } }
-  const unavailable = result?.processing_status === "corpus_not_ready";
-  return <><PageHeading eyebrow="EXPERIMENTAL PIPELINE" title="Claim analysis">This flow preserves the statement, searches only an admitted real-source corpus, then assesses evidence readiness. It does not issue a factual verdict.</PageHeading><section className="card form-card"><label htmlFor="process-claim">Statement <span className="required">Required</span></label><textarea id="process-claim" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} /><div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters · exact text is sent unchanged</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing…" : "Analyze claim"}</button></div></section><ApiState error={error} />{result && <section className="result-stack"><section className="card"><div className="split"><h2>Processing result</h2><span className="status">{String(result.processing_status ?? "unknown")}</span></div><TextPair title="Original claim" text={result.original_claim} />{unavailable && <section className="notice warning"><b>Real-source analysis unavailable</b><span>Real-source analysis unavailable: no independently admitted evidence corpus is configured.</span></section>}<dl className="details"><Detail label="Retrieval mode" value={result.retrieval_mode} /><Detail label="Corpus" value={result.corpus_id} /><Detail label="Submission ID" value={result.submission_id} /></dl>{Array.isArray(result.blocking_reasons) && result.blocking_reasons.length > 0 && <section className="notice neutral"><b>Processing limitations</b><span>{result.blocking_reasons.map(String).join(" ")}</span></section>}</section><ClaimPassages passages={result.retrieved_passages} assessments={result.evidence_assessments} nli={result.nli_invocations} /><TechnicalDetails result={result} /></section>}<NLISandbox /></>;
+  const [statement, setStatement] = useState("ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಯೋಜನೆ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಸಹಾಯ ನೀಡುತ್ತದೆ.");
+  const [result, setResult] = useState<Json | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const request = useLatestRequest();
+  async function submit() {
+    const { id, signal } = request.begin();
+    setLoading(true); setError(null); setResult(null);
+    try {
+      const answer = await postJson(`${API}/v1/claims/process`, { statement, retrieval_mode: "real_source" }, signal);
+      if (!request.current(id)) return;
+      if (!answer.response.ok) { setError("Analysis temporarily unavailable. Please try again."); return; }
+      setResult(answer.body);
+    } catch (caught) {
+      if (!request.current(id) || (caught instanceof DOMException && caught.name === "AbortError")) return;
+      setError("Analysis temporarily unavailable. Please try again.");
+    } finally { if (request.current(id)) setLoading(false); }
+  }
+  return <><PageHeading eyebrow="EVIDENCE EXPLORER" title="Analyze a claim">Enter a statement to explore available evidence. Results are experimental and are not a final fact-check.</PageHeading>
+    <section className="card form-card"><label htmlFor="process-claim">Your claim</label><textarea id="process-claim" value={statement} onChange={(event) => setStatement(event.target.value)} maxLength={MAX_CLAIM_CHARS} />
+      <div className="form-footer"><small>{statement.length.toLocaleString()} / {MAX_CLAIM_CHARS.toLocaleString()} characters</small><button onClick={submit} disabled={loading || !canSubmitClaim(statement)}>{loading ? "Analyzing…" : "Analyze claim"}</button></div></section>
+    <ApiState error={error} />{result && <><ClaimResult result={result} /><TechnicalDetails result={result} /></>}
+    <details className="technical"><summary>Advanced details</summary><NLISandbox /></details>
+  </>;
 }
 
 function NLISandbox() { const [evidence, setEvidence] = useState("The student is eligible for assistance."); const [claim, setClaim] = useState("A student is eligible for assistance."); const [result, setResult] = useState<Json | null>(null); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false); async function submit() { setLoading(true); setError(null); setResult(null); try { const answer = await postJson(`${API}/v1/experiments/nli-sandbox`, { evidence_passage: evidence, claim }, new AbortController().signal); if (!answer.response.ok) { setError(messageForApiFailure(answer.response, answer.body)); return; } setResult(answer.body); } catch (caught) { setError(messageForNetworkFailure(caught)); } finally { setLoading(false); } } return <section className="card form-card"><h2>Experimental NLI sandbox</h2><section className="notice warning"><b>Unverified user-provided text</b><span>Manually entered evidence is not a source admission. The model output is experimental and never a factual verdict.</span></section><label htmlFor="sandbox-evidence">Evidence passage</label><textarea id="sandbox-evidence" value={evidence} onChange={(event) => setEvidence(event.target.value)} maxLength={MAX_CLAIM_CHARS} /><label htmlFor="sandbox-claim">Claim</label><textarea id="sandbox-claim" value={claim} onChange={(event) => setClaim(event.target.value)} maxLength={MAX_CLAIM_CHARS} /><button onClick={submit} disabled={loading || !canSubmitClaim(evidence) || !canSubmitClaim(claim)}>{loading ? "Running model…" : "Run experimental NLI"}</button><ApiState error={error} />{result && <section className="result-stack"><dl className="details"><Detail label="Status" value={result.status} /><Detail label="Relation" value={result.relation} /><Detail label="Model" value={result.model_identifier} /><Detail label="Version" value={result.model_version} /></dl><DataSection title="Raw model scores (not calibrated probabilities)" value={Object.entries(result.scores ?? {}).map(([label, score]) => ({ label, score }))} /><p className="muted">{String(result.warning ?? "")}</p><TechnicalDetails result={result} /></section>}</section>; }
-
-function ClaimPassages({ passages, assessments, nli }: { passages: unknown; assessments: unknown; nli: unknown }) { if (!Array.isArray(passages) || passages.length === 0) return null; const checks = Array.isArray(assessments) ? assessments : []; const calls = Array.isArray(nli) ? nli : []; return <section className="card"><h2>Retrieved source passages</h2><div className="passages">{passages.map((passage) => { const item = passage as Json; const assessment = checks.find((value) => (value as Json).passage_id === item.passage_id) as Json | undefined; const invocation = calls.find((value) => (value as Json).passage_id === item.passage_id) as Json | undefined; return <article className="passage" key={String(item.passage_id)}><h3>{String(item.passage_id)}</h3><p className="excerpt">{String(item.excerpt ?? "")}</p><dl className="metadata"><Detail label="Source title" value={item.title} /><Detail label="Publisher" value={item.publisher} /><Detail label="Source URL" value={item.source_url} /><Detail label="Published" value={item.published_at} /><Detail label="Language" value={item.language} /><Detail label="Retrieval method" value={item.retrieval_method} /><Detail label="Raw retrieval score" value={item.retrieval_score} /><Detail label="BM25 / semantic ranks" value={`${String(item.bm25_rank ?? "—")} / ${String(item.semantic_rank ?? "—")}`} /><Detail label="Evidence readiness" value={assessment?.readiness} /><Detail label="Retrieval relevance" value={assessment?.retrieval_relevance} /><Detail label="Integrity / temporal" value={`${String(assessment?.integrity_status ?? "—")} / ${String(assessment?.temporal_status ?? "—")}`} /><Detail label="NLI status" value={invocation?.status} /><Detail label="NLI relation" value={invocation?.relation} /><Detail label="NLI model" value={invocation?.model_identifier} /><Detail label="NLI model revision" value={invocation?.model_version} /><Detail label="NLI error" value={invocation?.error} /></dl><ProvenanceDetails item={item} assessment={assessment} />{invocation && <DataSection title="NLI model scores (uncalibrated)" value={Object.entries((invocation.scores as Json) ?? {}).map(([relation, score]) => ({ relation, score }))} />}{typeof item.temporal_notice === "string" && <section className="notice warning"><b>Superseded deadline</b><span>{item.temporal_notice}</span></section>}{Boolean(invocation?.relation) && <section className="notice warning"><b>Experimental semantic relation</b><span>{String(invocation?.relation)} is an NLI output, not a factual conclusion or verification verdict.</span></section>}</article>; })}</div></section>; }
-
-
 
 function Analysis() {
   const [text, setText] = useState("ಬೆಂಗಳೂರು Metro scheme ಇಂದು ಮುಚ್ಚಿಲ್ಲ."); const [kind, setKind] = useState<AnalysisKind>("fasttext"); const [language, setLanguage] = useState<"kn" | "hi">("kn"); const [result, setResult] = useState<Json | null>(null); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false); const request = useLatestRequest();
@@ -123,10 +146,10 @@ function EvidenceExplorer() {
 }
 function Passage({ hit, rank }: { hit: Json; rank: number }) { const url = String(hit.url ?? ""); return <article className="passage"><div className="split"><span className="rank">#{rank}</span><span className="score">Raw score {String(hit.score ?? "—")}</span></div><h3>{String(hit.title ?? "Untitled passage")}</h3><p className="excerpt">{String(hit.excerpt ?? "")}</p><dl className="metadata"><Detail label="Document / passage" value={`${String(hit.document_id ?? "—")} / ${String(hit.passage_id ?? "—")}`} /><Detail label="Publisher" value={hit.publisher} /><Detail label="Language" value={hit.language} /><Detail label="Published" value={hit.published_at} /><Detail label="Source identifier" value={url} /></dl>{url.startsWith("synthetic://") && <small className="muted">Synthetic identifier only — not a clickable real-world citation.</small>}</article>; }
 
-function ApiState({ error }: { error: string | null }) { return error ? <section className="notice error" role="alert"><b>Request unavailable</b><span>{error}</span></section> : null; }
+function ApiState({ error }: { error: string | null }) { return error ? <section className="notice error" role="alert"><b>Analysis temporarily unavailable</b><span>Analysis temporarily unavailable. Please try again.</span></section> : null; }
 function TextPair({ title, text }: { title: string; text: unknown }) { return <div className="quote"><small>{title}</small><p>{String(text)}</p></div>; }
 function DataSection({ title, value, note }: { title: string; value: unknown; note?: string }) { if (!Array.isArray(value) || value.length === 0) return null; return <section className="card data-section"><h3>{title}</h3>{note && <p className="muted">{note}</p>}<div className="data-list">{value.map((item, index) => <pre key={index}>{JSON.stringify(item, null, 2)}</pre>)}</div></section>; }
-function TechnicalDetails({ result }: { result: Json }) { const [copied, setCopied] = useState(false); async function copy() { try { await navigator.clipboard.writeText(JSON.stringify(result, null, 2)); setCopied(true); } catch { setCopied(false); } } return <details className="technical"><summary>Technical details and raw response</summary><div className="technical-head"><span>IDs, timing, offsets, and backend fields</span><button className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy JSON"}</button></div><pre>{JSON.stringify(result, null, 2)}</pre></details>; }
+function TechnicalDetails({ result }: { result: Json }) { const [copied, setCopied] = useState(false); async function copy() { try { await navigator.clipboard.writeText(JSON.stringify(result, null, 2)); setCopied(true); } catch { setCopied(false); } } return <details className="technical"><summary>Advanced details</summary><div className="technical-head"><span>IDs, timing, offsets, and backend fields</span><button className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy JSON"}</button></div><pre>{JSON.stringify(result, null, 2)}</pre></details>; }
 function Detail({ label, value }: { label: string; value: unknown }) { return <div><dt>{label}</dt><dd>{value === undefined || value === null || value === "" ? "—" : String(value)}</dd></div>; }
 function Latency({ value }: { value: unknown }) { return <span className="latency">{typeof value === "number" ? `${(value / 1_000).toFixed(1)} µs` : "Latency unavailable"}</span>; }
 function Empty({ title, copy }: { title: string; copy: string }) { return <div className="empty"><b>{title}</b><p>{copy}</p></div>; }

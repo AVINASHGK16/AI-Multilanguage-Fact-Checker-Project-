@@ -23,6 +23,7 @@ from aiml24.evidence_evaluation.nli import (
     NLIResponse,
     UnavailableNLIAdapter,
 )
+from aiml24.orchestration.relevance import RelevanceStatus, assess_relevance
 from aiml24.retrieval.prototype import retrieve
 
 
@@ -39,6 +40,7 @@ class ProcessingStatus(StrEnum):
     NLI_UNAVAILABLE = "nli_unavailable"
     NLI_COMPLETED_NO_VERDICT = "nli_completed_no_verdict"
     RETRIEVAL_UNAVAILABLE = "retrieval_unavailable"
+    INSUFFICIENT_RELEVANT_EVIDENCE = "insufficient_relevant_evidence"
 
 
 @dataclass(frozen=True)
@@ -134,6 +136,7 @@ class ProcessingResult:
     evidence_assessments: tuple[EvidenceAssessment, ...]
     nli_invocations: tuple[NLIInvocationSummary, ...]
     blocking_reasons: tuple[str, ...]
+    relevance_decisions: tuple[tuple[str, RelevanceStatus], ...] = ()
 
 
 class SynchronousClaimCoordinator:
@@ -194,9 +197,20 @@ class SynchronousClaimCoordinator:
                 assessments,
                 batch.blocking_reasons + assessment_reasons,
             )
+        relevance_decisions = tuple(
+            (
+                candidate.passage_id,
+                assess_relevance(
+                    acknowledgement.raw_statement, candidate.excerpt, candidate.source.title
+                ),
+            )
+            for candidate in batch.candidates
+        )
         eligible = tuple(
-            (candidate, assessment)
-            for candidate, assessment in zip(batch.candidates, assessments, strict=True)
+            (candidate, assessment, decision)
+            for candidate, assessment, (_, decision) in zip(
+                batch.candidates, assessments, relevance_decisions, strict=True
+            )
             if assessment.readiness == EvaluationReadiness.ELIGIBLE_FOR_FURTHER_EVALUATION
         )
         if not eligible:
@@ -207,6 +221,24 @@ class SynchronousClaimCoordinator:
                 ProcessingStatus.EVIDENCE_NOT_ELIGIBLE,
                 assessments,
                 batch.blocking_reasons + assessment_reasons,
+                relevance_decisions=relevance_decisions,
+            )
+        relevant = tuple(
+            (candidate, assessment)
+            for candidate, assessment, decision in eligible
+            if decision == RelevanceStatus.RELEVANT_CANDIDATE
+        )
+        if not relevant:
+            return self._result(
+                acknowledgement,
+                batch,
+                mode,
+                ProcessingStatus.INSUFFICIENT_RELEVANT_EVIDENCE,
+                assessments,
+                batch.blocking_reasons
+                + assessment_reasons
+                + ("No source passed the limited scheme relevance check.",),
+                relevance_decisions=relevance_decisions,
             )
         invocations = tuple(
             _summary(
@@ -219,7 +251,7 @@ class SynchronousClaimCoordinator:
                     )
                 ),
             )
-            for candidate, _ in eligible
+            for candidate, _ in relevant
         )
         unavailable = any(item.status != NLIInferenceStatus.COMPLETED for item in invocations)
         return self._result(
@@ -234,6 +266,7 @@ class SynchronousClaimCoordinator:
             + assessment_reasons
             + tuple(item.error for item in invocations if item.error is not None),
             invocations,
+            relevance_decisions,
         )
 
     def _provider_for(self, mode: RetrievalMode) -> RetrievalProvider:
@@ -252,6 +285,7 @@ class SynchronousClaimCoordinator:
         assessments: tuple[EvidenceAssessment, ...],
         reasons: tuple[str, ...],
         invocations: tuple[NLIInvocationSummary, ...] = (),
+        relevance_decisions: tuple[tuple[str, RelevanceStatus], ...] = (),
     ) -> ProcessingResult:
         return ProcessingResult(
             original_claim=acknowledgement.raw_statement,
@@ -264,6 +298,7 @@ class SynchronousClaimCoordinator:
             evidence_assessments=assessments,
             nli_invocations=invocations,
             blocking_reasons=reasons,
+            relevance_decisions=relevance_decisions,
         )
 
     @staticmethod

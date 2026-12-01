@@ -1,0 +1,21 @@
+{
+  "passage_id": "pib-1861345-kn-p1",
+  "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1861345&lang=2&reg=48",
+  "publisher": "Press Information Bureau, Government of India",
+  "excerpt": "ವಿದ್ಯಾರ್ಥಿವೇತನ ಮೊತ್ತ ವರ್ಷಕ್ಕೆ 12,000 ರೂ. ನಿಗದಿಪಡಿಸಲಾಗಿದೆ.",
+  "content_sha256": "59ba05ecba9f2ddada085a32bb86277e31102d1d9e09adeef42a008a21cbdba4",
+  "published_displayed_at": "21 SEP 2022 5:08PM",
+  "reviewer": "Avinash GK",
+  "reviewed_at": "2026-12-01T10:00:00+05:30",
+  "decision": "approve",
+  "url_publisher_excerpt_hash": true,
+  "reuse_and_third_party": true,
+  "ist_basis": true,
+  "withdrawal_and_corrections": true,
+  "supersession_and_applicability": true,
+  "withdrawal_status": "unknown_at_review",
+  "superseded": null,
+  "temporal_applicability": "historical_only",
+  "notes": "Maintainer approved historical-only use and confirmed the listed review checks against the CSV; review time was approximately 10 AM IST. Maintainer is unsure whether releases were withdrawn or formally superseded, so approval remains pending.",
+  "reviewed_at_precision": "approximate"
+}

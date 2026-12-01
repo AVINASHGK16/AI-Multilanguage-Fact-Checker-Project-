@@ -28,6 +28,14 @@ from aiml24.orchestration.synchronous import (
 def stub_external_provenance(monkeypatch: pytest.MonkeyPatch) -> None:
     """Existing coordinator unit tests use a clearly test-only provider."""
     monkeypatch.setattr(
+        "aiml24.orchestration.synchronous.assess_relevance",
+        lambda *args: (
+            __import__(
+                "aiml24.orchestration.relevance", fromlist=["RelevanceStatus"]
+            ).RelevanceStatus.RELEVANT_CANDIDATE
+        ),
+    )
+    monkeypatch.setattr(
         "aiml24.evidence_evaluation.provenance.verify_provenance",
         lambda candidate: (True, "test-only stub"),
     )

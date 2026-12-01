@@ -58,6 +58,12 @@ def test_test_only_overlap_handoff_uses_exact_attributed_slice(
         "aiml24.evidence_evaluation.provenance.verify_provenance",
         lambda candidate: (True, "test-only stub"),
     )
+    from aiml24.orchestration.relevance import RelevanceStatus
+
+    monkeypatch.setattr(
+        "aiml24.orchestration.synchronous.assess_relevance",
+        lambda *args: RelevanceStatus.RELEVANT_CANDIDATE,
+    )
     text = "zero one two three four five six seven eight nine"
     doc = Document("test-only", text, "test://source", "test", "test", "en", None, "test-only")
     index = PassageIndex.build("test", (doc,))
