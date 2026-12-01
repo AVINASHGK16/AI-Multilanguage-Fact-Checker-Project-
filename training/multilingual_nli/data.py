@@ -16,6 +16,32 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verify_model_snapshot(model: Path, manifest: Path) -> None:
+    """Compare local model files with recorded M5-E1 SHA-256; never download."""
+    record = json.loads(manifest.read_text(encoding="utf-8"))
+    hashes = record.get("sha256")
+    if not isinstance(hashes, dict) or not hashes:
+        raise ValueError("Pinned model checksum manifest is missing")
+    required = {
+        "config.json",
+        "model.safetensors",
+        "spm.model",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "added_tokens.json",
+    }
+    if set(hashes) != required:
+        raise ValueError("Pinned model manifest does not list the expected seven artifacts")
+    for name in sorted(required):
+        expected = hashes[name]
+        artifact = model / name
+        if not isinstance(expected, str) or len(expected) != 64 or not artifact.is_file():
+            raise ValueError(f"Missing or malformed model artifact: {name}")
+        if sha256(artifact) != expected:
+            raise ValueError(f"Model artifact SHA-256 mismatch: {name}")
+
+
 def read_records(path: Path, split: str) -> list[dict[str, str]]:
     """Fail closed for missing labels, missing review state and wrong split."""
     records: list[dict[str, str]] = []
