@@ -24,12 +24,15 @@ def main() -> None:
     validation = read_records(args.validation, "validation")
     validate_disjoint(train, validation)
     # Translated benchmark source families are not independently established.
-    if any(
-        row["dataset_type"] == "translated_pilot" for row in train + validation
-    ) and not args.acknowledge_translated_pilot_risk:
+    if (
+        any(row["dataset_type"] == "translated_pilot" for row in train + validation)
+        and not args.acknowledge_translated_pilot_risk
+    ):
         raise SystemExit("Translated pilot data requires explicit risk acknowledgment")
     if not args.model.is_dir() or not (args.model / "config.json").is_file():
-        raise SystemExit("A verified local model checkpoint is required; runtime downloads are disabled")
+        raise SystemExit(
+            "A verified local model checkpoint is required; runtime downloads are disabled"
+        )
     if args.output.resolve() == args.model.resolve() or args.output.resolve().is_relative_to(
         args.model.resolve()
     ):
@@ -58,7 +61,9 @@ def main() -> None:
         torch_dtype=torch.float16,
     )
     if [model.config.id2label.get(i) for i in range(3)] != list(LABELS):
-        raise SystemExit("Unrecognized base checkpoint label order; expected entailment/neutral/contradiction")
+        raise SystemExit(
+            "Unrecognized base checkpoint label order; expected entailment/neutral/contradiction"
+        )
     linear_names = {
         name.rsplit(".", 1)[-1]
         for name, module in model.named_modules()
