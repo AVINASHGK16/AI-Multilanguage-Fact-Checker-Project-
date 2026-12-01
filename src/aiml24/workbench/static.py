@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import MutableMapping
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -13,7 +15,7 @@ from starlette.responses import Response
 class SPAStaticFiles(StaticFiles):
     """SPA routing for extensionless UI paths; never turn missing APIs into HTML."""
 
-    async def get_response(self, path: str, scope: dict[str, object]) -> Response:
+    async def get_response(self, path: str, scope: MutableMapping[str, Any]) -> Response:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API route not found")
         try:
