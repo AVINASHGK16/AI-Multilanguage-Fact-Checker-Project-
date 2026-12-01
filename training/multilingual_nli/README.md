@@ -99,3 +99,28 @@ separate RAG/end-to-end evaluation**. NLI benchmark accuracy is not fact-checkin
   correction and supersession outcomes are documented.
 
 These are engineering/test objectives, not claims of independently reviewed performance.
+
+## 6. Live multilingual pipeline smoke (not a benchmark)
+
+The local API + E5 + mDeBERTa + retained, admitted PIB captures must be configured before this
+run. The Python process must have the project's API dependencies plus the separately installed
+local NLI and E5 runtime dependencies. The script neither downloads weights nor admits sources.
+
+```powershell
+$env:PYTHONPATH = "src"
+$env:AIML24_M3_E2_CORPUS = "C:\path\to\pib9-reviewed-corpus-v1.json"
+$env:AIML24_M3_E2_CAPTURE_ROOT = "C:\path\to\capture-root"
+$env:AIML24_E5_MODEL = "C:\path\to\verified-e5"
+$env:AIML24_M5_PROJECT = "C:\path\to\multilingual-nli"
+$env:AIML24_M5_CHECKPOINT = "C:\path\to\mdeberta-verified"
+python scripts/run_multilingual_real_smoke.py --output "C:\runs\multilingual-smoke.json"
+```
+
+The script uses actual model outputs for the English NMMSS, Hindi PM Vidyalaxmi and Kannada NMMSS
+claims. It fails if the previously observed English NMMSS entailment disappears, if an unrelated
+NMMSS passage reaches NLI for the Hindi PM Vidyalaxmi claim, if the input text changes, or if
+configured retrieval/NLI fails. It never claims that three smoke probes measure accuracy.
+
+The local model checksum manifest at `training/multilingual_nli/model_checksums.json` is checked
+automatically by the train and evaluate commands before loading the pretrained model. Use only
+the originally verified snapshot; the presence of files without a matching hash is insufficient.
