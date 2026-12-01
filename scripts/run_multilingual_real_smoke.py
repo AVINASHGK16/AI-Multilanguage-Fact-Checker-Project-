@@ -89,7 +89,15 @@ def main() -> None:
             "retrieval_unavailable",
             "corpus_not_ready",
             "provider_contract_error",
+            "nli_unavailable",
         }:
+            failed = True
+        if name == "english_nmmss" and not any(
+            call["status"] == "completed"
+            and call["relation"] == "entailment"
+            and "pib-2323830" in call["passage_id"]
+            for call in invocations
+        ):
             failed = True
         results.append(
             {
