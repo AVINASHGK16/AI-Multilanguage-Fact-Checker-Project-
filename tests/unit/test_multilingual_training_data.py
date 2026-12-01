@@ -131,8 +131,13 @@ def test_empty_and_unknown_predictions_are_rejected():
 
 def test_model_snapshot_hashes_are_validated_and_tampering_fails(tmp_path):
     artifacts = (
-        "config.json", "model.safetensors", "spm.model", "tokenizer.json",
-        "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
+        "config.json",
+        "model.safetensors",
+        "spm.model",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "added_tokens.json",
     )
     model = tmp_path / "model"
     model.mkdir()
