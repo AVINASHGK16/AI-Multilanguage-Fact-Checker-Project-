@@ -10,7 +10,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from data import LABELS, classification_metrics, read_records, sha256
+from data import LABELS, classification_metrics, read_records, sha256, verify_model_snapshot
 
 
 def evaluate(
@@ -42,6 +42,11 @@ def main() -> None:
     parser.add_argument("--labels", required=True, type=Path)
     parser.add_argument("--split", choices=("validation", "test"), required=True)
     parser.add_argument("--model", required=True, type=Path)
+    parser.add_argument(
+        "--model-checksums",
+        type=Path,
+        default=Path("training/multilingual_nli/model_checksums.json"),
+    )
     parser.add_argument("--adapter", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--expected-labels-sha256", required=True)
@@ -57,6 +62,7 @@ def main() -> None:
     records = read_records(args.labels, args.split)
     if not args.model.is_dir():
         raise SystemExit("Local verified base model directory is unavailable")
+    verify_model_snapshot(args.model, args.model_checksums)
     if args.adapter and not (args.adapter / "adapter_config.json").exists():
         raise SystemExit("Configured local LoRA adapter is unavailable")
 
